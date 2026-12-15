@@ -1,0 +1,3 @@
+oidc:
+  api_audience: openiptv-account-api
+  allowed_azp: [openiptv-tv, openiptv-mobile, openiptv-account-web, openiptv-web]

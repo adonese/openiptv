@@ -1,0 +1,13 @@
+{{define "tv-control"}}{{if .TVQueued}}<p class="notice" role="status">Request sent to TV.</p>{{end}}{{with .TV}}
+<form method="post" action="/actions/tv" class="hero-actions">
+  <input type="hidden" name="csrf" value="{{$.Viewer.CSRF}}">
+  <input type="hidden" name="key" value="{{.Key}}">
+  <input type="hidden" name="type" value="{{.Action}}">
+  {{if .PositionMS}}<input type="hidden" name="position_ms" value="{{.PositionMS}}">{{end}}
+  {{if .MediaID}}<input type="hidden" name="media_id" value="{{.MediaID}}">{{end}}
+  {{if and $.Media (eq $.Media.Kind "SERIES")}}<span id="tv-series-context" hidden>{{if $.HasSeasonParam}}<input type="hidden" name="season" value="{{$.SelectedSeason}}">{{end}}{{if gt $.SelectedEpisodePage 1}}<input type="hidden" name="episode_page" value="{{$.SelectedEpisodePage}}">{{end}}</span>{{end}}
+  <label>TV <select name="device">{{range .Devices}}<option value="{{.ID}}">{{.Name}}</option>{{end}}</select></label>
+  {{if eq .Action "search"}}<label>Type on TV <input type="search" name="query" value="{{$.Query}}" maxlength="160" autocomplete="off"></label><button type="submit">Send to TV</button>
+  {{else if eq .Action "details"}}<button type="submit">Open on TV</button>
+  {{else}}<button type="submit">Play on TV</button>{{end}}
+</form>{{end}}{{end}}

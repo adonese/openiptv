@@ -1,0 +1,7 @@
+{{/* One empty / error state for every page (design rule D8): icon, headline, one sentence, one action. */}}
+{{define "state"}}<section class="state">
+  <span class="state-icon">{{template "icon" .Icon}}</span>
+  <h2>{{.Title}}</h2>
+  {{if .Body}}<p>{{.Body}}</p>{{end}}
+  {{if or .Href .SecondHref}}<div class="state-actions">{{if .Href}}<a class="button primary" href="{{.Href}}">{{.Action}}</a>{{end}}{{if .SecondHref}}<a class="button" href="{{.SecondHref}}">{{.SecondAction}}</a>{{end}}</div>{{end}}
+</section>{{end}}

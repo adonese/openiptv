@@ -1,0 +1,7 @@
+**
+!go.mod
+!go.sum
+!cmd/accountd/*.go
+!internal/*/*.go
+!internal/httpapi/templates/*.html
+**/*_test.go

@@ -1,0 +1,2 @@
+DROP INDEX metadata_facts_tmdb_title_lookup;
+DROP INDEX metadata_facts_tmdb_display_title;

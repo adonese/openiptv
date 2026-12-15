@@ -1,0 +1,24 @@
+{{define "content"}}{{with .Device}}
+<section class="page device-signin" data-device-signin data-phase="{{.Phase}}" data-expires="{{.ExpiresAt}}" hx-boost="false">
+  <div class="device-copy">
+    <h1 data-device-title>{{.Title}}</h1>
+    <p data-device-message role="status">{{.Message}}</p>
+    <p class="device-code" data-device-code {{if not .UserCode}}hidden{{end}} aria-label="Sign-in code">{{.UserCode}}</p>
+    <p data-device-countdown></p>
+    <form action="/auth/device/poll" method="post" data-device-poll>
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button class="text-link" type="submit">Check again</button>
+    </form>
+    <div class="device-actions">
+      <a class="button primary" data-device-recover hidden href="/auth/device?return_to={{urlquery .ReturnTo}}">Get a new code</a>
+      <form action="/auth/device/restart" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="button primary" type="submit">Get a new code</button></form>
+      <a class="button" href="/auth/login?method=browser&amp;return_to={{urlquery .ReturnTo}}">Sign in on this device</a>
+      <form action="/auth/device/cancel" method="post"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="text-link" type="submit">Cancel</button></form>
+    </div>
+  </div>
+  <div class="device-visual" data-device-visual {{if not .QR}}hidden{{end}}>
+    <img class="device-qr" data-device-qr {{if .QR}}src="{{.QR}}"{{end}} width="384" height="384" alt="Scan with your phone camera to continue OpenIPTV setup">
+    <p>If you can't scan, open this address on your phone{{if .UserCode}} and enter the code{{end}}:</p>
+    <a data-device-address href="{{.VerificationURI}}" target="_blank" rel="noopener noreferrer">{{.VerificationURI}}</a>
+  </div>
+</section>{{end}}{{end}}

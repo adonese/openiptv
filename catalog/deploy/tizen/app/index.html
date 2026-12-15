@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>OpenIPTV</title>
+  <style>
+    .bl-host{display:grid;place-content:center;justify-items:center;pointer-events:none}
+    #brand-loader{position:fixed;inset:0;z-index:100;background:var(--bl-bg);--bl-bg:var(--ink,#080c12);--bl-size:min(12.5vw,22.23vh);will-change:opacity}
+    .bl-mark{font-size:var(--bl-size,240px);position:relative;display:block;flex:none;box-sizing:border-box;
+      width:1em;height:1em;border:.12em solid var(--signal,#62d8b0);border-radius:50%}
+    .bl-mark i{position:absolute;display:block}
+    .bl-light{z-index:1;left:.536em;top:-.086em;width:.31em;height:.31em;
+      border-radius:50%;background:var(--bl-bg,#080c12);will-change:transform;animation:bl-pop .42s .84s cubic-bezier(.3,1.5,.5,1) both}
+    .bl-light::after{content:"";position:absolute;inset:.05em;border-radius:50%;background:var(--on-air,#d93a3a);
+      will-change:opacity;animation:bl-breathe 2.8s 1.4s ease-in-out infinite}
+    .bl-mark::before{content:"";position:absolute;top:-.12em;left:-.12em;
+      width:1em;height:1em;box-sizing:border-box;border:.016em solid var(--signal,#62d8b0);
+      border-radius:50%;opacity:0;will-change:transform,opacity;animation:bl-wave 2.8s 1.4s cubic-bezier(.2,.6,.35,1) infinite}
+    .bl-first .bl-light{animation-delay:.12s}
+    .bl-first .bl-light::after,.bl-first .bl-mark::before{animation-delay:.6s}
+    .bl-static .bl-light,.bl-static .bl-light::after{animation:none;will-change:auto}
+    .bl-static::before{display:none}
+    @keyframes bl-pop{from{transform:scale(0)}}
+    @keyframes bl-breathe{50%{opacity:.4}}
+    @keyframes bl-wave{from{opacity:.32;transform:none}to{opacity:0;transform:scale(1.42)}}
+    @keyframes bl-soft{50%{opacity:.6}}
+    @media(prefers-reduced-motion:reduce){
+      .bl-mark::before{display:none}
+      .bl-light{animation:none}
+      .bl-light::after{animation:bl-soft 3.2s ease-in-out infinite}
+    }
+  </style>
+  <link rel="preload" as="script" href="boot.js">
+</head>
+<body>
+  <div id="brand-loader" class="bl-host bl-first" role="status"><i class="bl-mark" aria-hidden="true"><i class="bl-light"></i></i></div>
+  <link rel="preload" as="style" href="fonts.css">
+  <link rel="preload" as="style" href="launch.css">
+  <link rel="preload" as="style" href="library.css">
+  <link rel="preload" as="style" href="guide-grid.css">
+  <link rel="preload" as="style" href="player.css">
+  <link rel="preload" as="style" href="subtitles.css">
+  <link rel="preload" as="style" href="settings.css">
+  <template id="widget-ui">
+  <div id="shell">
+    <aside>
+      <div class="brand" aria-label="OpenIPTV"><i class="bl-mark bl-static brand-mark" aria-hidden="true"><i class="bl-light"></i></i><span class="brand-word">OpenIPTV</span></div>
+      <nav aria-label="Library" id="navigation" data-nav-entry='[aria-current="page"]' data-scroll="y" hidden>
+        <button data-route="home"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 4l8.5 6.5V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg><span class="nav-label">Home</span></button>
+        <button data-route="search"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></svg><span class="nav-label">Search</span></button>
+        <button data-route="live"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="13" rx="2"/><path d="m8 2.5 4 4 4-4"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/></svg><span class="nav-label">Live TV</span></button>
+        <button data-route="guide"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M2.5 9h19M8 9v11M14 9v11"/></svg><span class="nav-label">Guide</span></button>
+        <button data-route="movie"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="2"/><path d="M7 3.5v17M17 3.5v17M3 8.5h4M3 15.5h4M17 8.5h4M17 15.5h4"/></svg><span class="nav-label">Movies</span></button>
+        <button data-route="series"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="8" width="15" height="11" rx="1.5"/><path d="M6 5h13.5a2 2 0 0 1 2 2v9"/></svg><span class="nav-label">Series</span></button>
+        <button data-route="sports" hidden><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m12 7.5 4 2.9-1.5 4.7h-5L8 10.4z"/><path d="M12 3v4.5M21 12l-5 -1.6M17.5 19.5l-3-4.4M6.5 19.5l3-4.4M3 12l5-1.6"/></svg><span class="nav-label">Sports</span></button>
+        <button data-route="favorites"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 17l-5.3 2.9 1.2-6L3.4 9.8l6-.7z"/></svg><span class="nav-label">Favorites</span></button>
+        <button data-route="continue"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg><span class="nav-label">Continue watching</span></button>
+        <button data-route="account"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4 20.5c1.2-3.9 4.3-6 8-6s6.8 2.1 8 6"/></svg><span class="nav-label">Sign in</span></button>
+        <button data-route="settings"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg><span class="nav-label">Settings</span></button>
+      </nav>
+    </aside>
+    <div id="nav-scrim" aria-hidden="true"></div>
+    <main id="library-root" hidden></main>
+    <main id="account" data-scroll="y" hidden><div class="settings-content" id="account-screen"></div></main>
+    <main id="settings" hidden>
+      <div class="settings-content">
+        <h1 id="settings-title">Settings</h1>
+        <!-- An empty TV: the two ways in, side by side (settings.js setup("welcome")). -->
+        <div class="set-welcome" id="welcome" hidden>
+          <p class="set-welcome-lede">Watch your IPTV service on this TV. Pick a way to start; you can add the other one later in Settings.</p>
+          <div class="set-paths">
+            <button type="button" id="welcome-phone" class="set-path" aria-labelledby="welcome-phone-title" aria-describedby="welcome-phone-text">
+              <svg class="set-path-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg>
+              <span class="set-path-title" id="welcome-phone-title">Sign in with your phone</span>
+              <span class="set-path-text" id="welcome-phone-text">Scan a code with your phone. Your profiles, favorites and providers from your OpenIPTV account come with you.</span>
+              <span class="set-path-tag">Easiest with the remote</span>
+            </button>
+            <button type="button" id="welcome-provider" class="set-path" aria-labelledby="welcome-provider-title" aria-describedby="welcome-provider-text">
+              <svg class="set-path-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="6.5" rx="1.6"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="1.6"/><path d="M7 7.25h.01M7 16.75h.01M11 7.25h6M11 16.75h6"/></svg>
+              <span class="set-path-title" id="welcome-provider-title">Add a provider</span>
+              <span class="set-path-text" id="welcome-provider-text">Enter your provider login or playlist URL. This TV saves the connection and contacts your provider directly.</span>
+              <span class="set-path-tag">Xtream login or M3U playlist</span>
+            </button>
+          </div>
+        </div>
+        <!-- Sections on the left, the chosen section's rows on the right (settings.js).
+             data-hint is the line under a row's label; data-opens marks rows that open a sheet. -->
+        <div class="set-layout">
+          <div class="set-sections" role="tablist" aria-label="Settings sections"></div>
+          <div class="set-pane-clip">
+            <div class="set-pane" data-scroll="y" data-scroll-mode="transform">
+              <section class="set-section" data-section="account" data-title="Account">
+                <p class="set-intro" id="account-intro">An OpenIPTV account brings your profiles, favorites and progress to every screen.</p>
+                <button type="button" id="account-action" class="set-row" data-opens="page">Sign in with your phone</button>
+                <button type="button" id="account-provider" class="set-row" data-opens="page" data-hint="Which of your subscriptions this profile plays from." hidden>Provider</button>
+                <button type="button" id="sign-out" class="set-row set-danger" data-hint="Your profiles and favorites stay in your account." hidden>Sign out</button>
+              </section>
+              <section class="set-section" data-section="home" data-title="Home screen">
+                <p class="set-intro">How Home picks and orders your rows.</p>
+                <button type="button" id="viewing-context" class="set-row" aria-pressed="false" data-hint="Lets recommendations learn from what you browse and skip on Home." hidden>Share viewing activity</button>
+                <button type="button" id="home-arrange" class="set-row" aria-pressed="true" data-hint="Moves up the rows you usually start at this time of day. Counts stay on this TV; turning it off forgets them." hidden>Arrange Home by time of day · On</button>
+              </section>
+              <section class="set-section" data-section="playback" data-title="Playback">
+                <p class="set-intro">Check stream quality and recent player events.</p>
+                <button type="button" id="player-diagnostics" class="set-row" aria-pressed="false" data-hint="Bandwidth, bitrate, buffering and resolution over the video. Handy when a stream stutters." hidden>Playback diagnostics</button>
+                <button type="button" id="player-logging" class="set-row" aria-pressed="true" data-hint="Keeps the last 48 events on this TV. Turning this off clears the log.">Player logging</button>
+                <button type="button" id="player-log" class="set-row" data-opens="sheet" data-hint="Newest first. No titles, addresses or account details.">View player log</button>
+              </section>
+              <section class="set-section" data-section="subtitles" data-title="Subtitles">
+                <p class="set-intro">Which subtitles the player turns on, and how they look.</p>
+                <button type="button" id="subtitle-language" class="set-row" data-opens="sheet" data-hint="Turned on whenever a video has this language.">Subtitle language</button>
+                <button type="button" id="subtitle-size" class="set-row" data-opens="sheet">Subtitle size</button>
+                <button type="button" id="subtitle-background" class="set-row" data-opens="sheet">Subtitle background</button>
+                <button type="button" id="subtitle-online" class="set-row" aria-pressed="true" data-hint="When a video has none in your language, the player finds the best match for that exact title." hidden>Find subtitles online</button>
+                <button type="button" id="subtitle-prepare" class="set-row" aria-pressed="true" data-hint="After you watch a while, the next episode’s subtitles are ready before it starts." hidden>Prepare the next episode</button>
+                <p class="set-note">While you watch, Audio &amp; subtitles in the player translates, syncs and lists every file.</p>
+              </section>
+              <section class="set-section" data-section="screen" data-title="Screen" id="screen-settings">
+                <p class="set-intro">What the TV shows when you leave it on the menus.</p>
+                <button type="button" id="ambient-choice" class="set-row" data-opens="sheet" data-hint="Your picks and a clock, full screen. Any key brings you back.">Ambient screen · After 5 minutes</button>
+              </section>
+              <section class="set-section" data-section="channels" data-title="Channels">
+                <p class="set-intro">Live match alerts and the channels you’ve hidden.</p>
+                <button type="button" id="match-alerts" class="set-row" aria-pressed="true" data-hint="During a match: goals and red cards on screen, and a nudge when another match you follow scores." hidden>Match alerts · On</button>
+                <div id="hidden-channels" hidden>
+                  <h2>Hidden channels</h2>
+                  <p class="set-note">Select a channel to bring it back to Live TV and the guide.</p>
+                  <div id="restore-list"></div>
+                </div>
+              </section>
+              <section class="set-section" data-section="providers" data-title="Providers">
+                <div id="sources" hidden>
+                  <p class="set-intro">The IPTV services this TV plays from. Each keeps its own favorites and history.</p>
+                  <div id="source-list"></div>
+                  <button type="button" id="add-source" class="set-row" data-opens="page" data-hint="An Xtream login or an M3U playlist link.">Add provider</button>
+                  <button type="button" id="edit-source" class="set-row" data-opens="page" data-hint="Change the address, username or password.">Edit connection</button>
+                  <button type="button" id="forget-source" class="set-row set-danger" data-hint="Removes it, with its favorites and history, from this TV.">Forget provider</button>
+                </div>
+                <form id="connection" autocomplete="off" novalidate>
+                  <p class="set-intro" id="connection-intro">Enter the details your IPTV provider sent you. Your favorites and history stay on this TV.</p>
+                  <div class="source-types" role="group" aria-label="Provider type" aria-describedby="type-help">
+                    <button id="xtream-type" type="button" aria-pressed="true">Xtream login</button>
+                    <button id="playlist-type" type="button" aria-pressed="false">M3U playlist</button>
+                  </div>
+                  <p class="set-help" id="type-help">Not sure? Most providers send an Xtream login: an address, a username and a password.</p>
+                  <div class="set-field">
+                    <label for="address" id="address-label">Server address</label>
+                    <input id="address" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="address-help">
+                    <p class="set-help" id="address-help">Usually a name and a port, like provider.example:8080. A full Xtream link works too.</p>
+                  </div>
+                  <div id="login-fields">
+                    <div class="set-field">
+                      <label for="username">Username</label>
+                      <input id="username" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                    </div>
+                    <div class="set-field">
+                      <label for="password">Password</label>
+                      <div class="set-input-row">
+                        <input id="password" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="password-help">
+                        <button type="button" id="reveal-password" aria-pressed="false" aria-controls="password">Show</button>
+                      </div>
+                      <p class="set-help" id="password-help">Both are case-sensitive.</p>
+                    </div>
+                  </div>
+                  <div class="actions">
+                    <button class="primary" type="submit" id="connect">Connect</button>
+                    <button type="button" id="cancel-form" hidden>Cancel</button>
+                  </div>
+                  <p id="connection-status" role="status"></p>
+                </form>
+              </section>
+              <section class="set-section" data-section="about" data-title="About">
+                <p class="set-intro">This app, your provider and what’s stored on this TV.</p>
+                <div id="about-rows"></div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <div id="player-root" role="dialog" aria-label="Player" tabindex="-1" hidden></div>
+  <div id="browse-channel-entry" class="tvp-channel-entry" role="status" hidden></div>
+  <section id="browse-number-pad" class="tvp-menu" role="dialog" aria-modal="true" aria-label="Enter channel number" hidden></section>
+  <button id="resume-live" type="button" hidden></button>
+  <div id="exit-sheet" class="ui-scrim" role="dialog" aria-modal="true" aria-labelledby="exit-title" hidden>
+    <section class="ui-panel">
+      <h2 id="exit-title" class="ui-panel-title">Exit OpenIPTV?</h2>
+      <p class="ui-panel-body">The app closes. Your favorites and where you stopped are kept.</p>
+      <div class="ui-panel-actions">
+        <button type="button" class="ui-button" id="exit-stay">Stay</button>
+        <button type="button" class="ui-button" id="exit-leave">Exit</button>
+      </div>
+    </section>
+  </div>
+  <div id="device-notice" class="ui-toast" role="status" hidden></div>
+  </template>
+  <template id="boot-scripts">
+  <script defer src="config.js"></script>
+  <script defer src="brand-loader.js"></script>
+  <script defer src="state.js"></script>
+  <script defer src="daypart.js"></script>
+  <script defer src="format.js"></script>
+  <script defer src="provider.js"></script>
+  <script defer src="playlist.js"></script>
+  <script defer src="catalog-cache.js"></script>
+  <script defer src="startup.js"></script>
+  <script defer src="account-storage.js"></script>
+  <script defer src="account.js"></script>
+  <script defer src="profile-feed.js"></script>
+  <script defer src="viewing-context.js"></script>
+  <script defer src="profile-activity.js"></script>
+  <script defer src="account-screen.js"></script>
+  <script defer src="search.js"></script>
+  <script defer src="focus.js"></script>
+  <script defer src="ui.js"></script>
+  <script defer src="artwork.js"></script>
+  <script defer src="player-log.js"></script>
+  <script defer src="memory.js"></script>
+  <script defer src="live-directory.js"></script>
+  <script defer src="editions.js"></script>
+  <script defer src="favorites.js"></script>
+  <script defer src="library.js"></script>
+  <script defer src="platform.js"></script>
+  <script defer src="native.js"></script>
+  <script defer src="ambient.js"></script>
+  <script defer src="remote-commands.js"></script>
+  <script defer src="smart-hub.js"></script>
+  <script defer src="settings.js"></script>
+  <script defer src="launch.js"></script>
+  </template>
+  <script>
+    // A visible TV normally presents the mark first. Standby can suppress
+    // both paint and visibility events, so bound the wait.
+    (() => {
+      let paint, timer, started = false;
+      function start() {
+        if (started) return;
+        started = true;
+        clearTimeout(timer);
+        document.removeEventListener("visibilitychange", start);
+        try { paint?.disconnect(); } catch (_) { /* A partial observer can also fail cleanup. */ }
+        document.head.appendChild(document.createElement("script")).src = "boot.js";
+      }
+      try {
+        if (document.hidden || !window.PerformanceObserver?.supportedEntryTypes?.includes("paint") ||
+            performance.getEntriesByName("first-paint").length) { start(); return; }
+        paint = new PerformanceObserver(start);
+        timer = setTimeout(start, 900);
+        document.addEventListener("visibilitychange", start);
+        paint.observe({type:"paint", buffered:true});
+      } catch (_) { start(); }
+    })();
+  </script>
+</body>
+</html>

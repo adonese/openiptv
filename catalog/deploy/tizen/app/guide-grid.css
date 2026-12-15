@@ -1,0 +1,59 @@
+/* The header, ruler and channel labels stay outside the moving time cells. */
+#library-root.lib-type-guideGrid { overflow: hidden; padding: 2.2rem var(--edge) 1.3rem 1.6rem; }
+.gg { --channel-w: 21%; height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.gg-head { height: 9.9rem; flex: none; min-width: 0; }
+.gg-head h1 { margin: 0 0 .75rem; color: var(--steel); font-size: var(--fs-meta); font-weight: var(--fw-title); }
+.gg-head h2 { margin: .22rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-h1); font-weight: var(--fw-h1); line-height: var(--lh-h1); }
+.gg-meta, .gg-synopsis, .gg-keys { margin: 0; color: var(--muted); }
+.gg-meta { font-variant-numeric: tabular-nums; }
+.gg-synopsis { max-width: 75ch; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.gg-grid { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; outline: none !important; }
+.gg-axis, .gg-row { display: flex; width: 100%; }
+.gg-axis { height: 2.1rem; flex: none; color: var(--muted); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
+.gg-times, .gg-track { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+.gg-lane { position: absolute; inset: 0; }
+.gg-times span { position: absolute; padding-left: .45rem; border-left: 1px solid var(--line); white-space: nowrap; }
+.gg-channel-label, .gg-channel { width: var(--channel-w); flex: none; }
+.gg-channel-label { padding-left: .75rem; }
+.gg-body { position: relative; flex: 1; overflow: hidden; }
+.gg-row { position: absolute; top: 0; height: calc(100% / 6); }
+.gg-channel, .gg-cell { overflow: hidden; border: 2px solid var(--ink); border-radius: var(--r-badge); text-align: left; color: var(--text); background: var(--ink-3); }
+.gg-channel { display: flex; align-items: center; gap: .55rem; padding: .35rem .65rem; background: var(--ink-2); }
+.gg-channel img { width: 2.3rem; height: 2.3rem; object-fit: contain; flex: none; }
+.gg-channel small { color: var(--signal); font-variant-numeric: tabular-nums; }
+.gg-channel strong, .gg-cell strong, .gg-cell small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gg-cell { position: absolute; height: 100%; padding: .3rem .65rem; display: flex; flex-direction: column; justify-content: center; }
+.gg-cell strong, .gg-cell small { display: block; width: 100%; }
+.gg-cell small { color: var(--muted); font-size: var(--fs-meta); }
+.gg-cell.gg-airing { border-bottom-color: var(--signal); }
+.gg-cell.gg-past { background: var(--ink-2); }
+.gg-cell.gg-sliver { padding: 0; }
+.gg-grid:focus-within .gg-selected { background: var(--text); color: var(--ink); }
+.gg-grid:focus-within .gg-selected small { color: var(--ink); }
+.gg-marker { position: absolute; pointer-events: none; top: 1.7rem; bottom: 0; left: var(--channel-w); right: 0; border-left: 2px solid var(--signal); }
+.gg-keys { padding: .65rem .4rem 0; font-size: var(--fs-meta); white-space: pre-wrap; }
+.gg-sheet { z-index: 95; }
+.gg-sheet .lib-sheet-row { display: block; width: 100%; margin: .4rem 0; }
+.gg-sheet p { white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; }
+.gg-reminder { z-index: 125; box-shadow: none; }
+.gg-preview .gg-head { width: 62%; height: max(10rem, calc(var(--preview-bottom) + 2.5rem)); }
+:root.tv-preview:has(.gg-preview) { --preview-width: 24vw; --preview-height: 13.5vw; --preview-top: 3vh; }
+.gg-preview .gg-sheet { left: var(--rail); right: auto; }
+/* A programme with a reminder: a small bell in the cell's corner (mint at rest, ink when selected). */
+.gg-cell.gg-reminded::after {
+  content: ""; position: absolute; top: .4rem; right: .45rem; width: .85rem; height: .85rem; background: var(--signal);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6v-5a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.gg-cell.gg-reminded:not(.gg-sliver) { padding-right: 1.6rem; }
+.gg-grid:focus-within .gg-selected.gg-reminded::after { background: var(--ink); }
+/* No listing: the same cell, quieter text, so real programmes read first (V19). */
+.gg-cell.gg-empty strong { color: var(--muted); font-weight: var(--fw-meta); }
+.gg-grid:focus-within .gg-selected.gg-empty strong { color: var(--ink); }
+/* The now line sits behind the cells: a marker on the ruler with a dot, never across programme text (V19).
+   Airing cells keep their mint underline. */
+.gg-body { z-index: 1; }
+.gg-marker { z-index: 0; }
+.gg-marker::before {
+  content: ""; position: absolute; top: -.25rem; left: -.36rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--signal);
+}

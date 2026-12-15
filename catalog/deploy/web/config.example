@@ -1,0 +1,4 @@
+# Local demo only. The server reads environment variables.
+IPTV_WEB_DEMO=true
+IPTV_WEB_LISTEN_ADDRESS=127.0.0.1:8091
+IPTV_WEB_PUBLIC_URL=http://127.0.0.1:8091

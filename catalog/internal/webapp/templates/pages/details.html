@@ -1,0 +1,38 @@
+{{define "content"}}<div class="page detail-page">{{if .Media}}
+  {{if .Media.SectionHref}}<p class="detail-back"><a class="text-link" hx-boost="false" href="{{.Media.SectionHref}}">{{template "icon" "back"}}<span>{{.Media.SectionLabel}}</span></a></p>{{end}}
+  <section class="detail-hero{{if not .Media.Image}} no-art{{end}}">
+    <div class="detail-art tone-{{.Media.Tone}}{{if and .Media.Image (eq .Media.Kind "LIVE")}} is-logo{{end}}">{{if .Media.Image}}<img src="{{.Media.Image}}?w=640" srcset="{{.Media.Image}}?w=320 320w, {{.Media.Image}}?w=640 640w" sizes="(max-width:760px) 100vw, 45vw" alt="" decoding="async" fetchpriority="high" width="640" height="360">{{else}}<span class="monogram" aria-hidden="true">{{.Media.Monogram}}</span>{{end}}</div>
+    <div class="detail-copy">
+      {{if .Media.Eyebrow}}<p class="eyebrow">{{.Media.Eyebrow}}</p>{{end}}
+      <h1 dir="auto">{{.Media.Title}}</h1>
+      {{if or .Media.Rating .Media.Meta .Media.Quality}}<p class="meta-line">{{if .Media.Rating}}<span class="rating" aria-label="Rating {{.Media.Rating}}">★ {{.Media.Rating}}</span>{{end}}{{range .Media.Meta}}<span>{{.}}</span>{{end}}{{if .Media.Quality}}<span class="badge">{{.Media.Quality}}</span>{{end}}</p>{{end}}
+      {{if .Media.Plot}}<p class="plot" dir="auto">{{.Media.Plot}}</p>{{end}}
+      <div class="hero-actions">{{if or (ne .Media.Kind "SERIES") .Episodes}}<a class="button primary" href="{{.Media.WatchHref}}">{{if eq .Media.Kind "SERIES"}}Browse episodes{{else}}{{template "icon" "play"}}{{if .Media.HasResume}}Resume{{else if eq .Media.Kind "LIVE"}}Watch live{{else}}Play{{end}}{{end}}</a>{{end}}
+        {{if .Media.HasResume}}<a class="button" href="{{.Media.StartHref}}">Start over</a>{{end}}
+        {{if .Media.FavoriteURL}}<form method="post" action="{{.Media.FavoriteURL}}"><input type="hidden" name="csrf" value="{{.Media.CSRF}}"><input type="hidden" name="action" value="{{if .Media.Favorite}}remove{{else}}add{{end}}"><input type="hidden" id="details-favorite-return" name="return_to" value="{{.Media.ReturnTo}}"><input type="hidden" name="context" value="details"><button type="submit" aria-pressed="{{.Media.Favorite}}">{{if .Media.Favorite}}★ In favorites{{else}}☆ Add to favorites{{end}}</button></form>{{end}}
+        {{if .Media.WatchedURL}}<form method="post" action="{{.Media.WatchedURL}}"><input type="hidden" name="csrf" value="{{.Media.CSRF}}"><input type="hidden" name="return_to" value="{{.Media.ReturnTo}}"><button type="submit">Mark watched</button></form>{{end}}
+        {{if .Media.HideURL}}<form method="post" action="{{.Media.HideURL}}"><input type="hidden" name="csrf" value="{{.Media.CSRF}}"><input type="hidden" name="action" value="add"><input type="hidden" name="context" value="details"><button type="submit">Hide channel</button></form>{{end}}
+      </div>
+      {{if .Media.SourcesHref}}<details class="source-picker">
+        <summary>Other sources</summary>
+        <div id="source-options" hx-get="{{.Media.SourcesHref}}" hx-trigger="toggle once from:closest details" hx-target="this" hx-select="#source-list" hx-swap="outerHTML ignoreTitle:true" hx-push-url="false">
+          <a class="text-link" href="{{.Media.SourcesHref}}" hx-get="{{.Media.SourcesHref}}" hx-target="#source-options" hx-select="#source-list" hx-swap="outerHTML ignoreTitle:true" hx-push-url="false">Open source list</a>
+          <span role="status">Loading sources…</span>
+        </div>
+      </details>{{end}}
+      {{template "tv-control" .}}
+      {{if .Media.RatingURL}}<form class="rating-control" data-rating-id="{{.Media.ID}}" method="post" action="{{.Media.RatingURL}}" hx-replace-url="true" aria-labelledby="rating-label">
+        <input type="hidden" name="csrf" value="{{.Media.CSRF}}">{{if eq .Media.Kind "SERIES"}}<span id="rating-series-context" hidden>{{if .HasSeasonParam}}<input type="hidden" name="season" value="{{.SelectedSeason}}">{{end}}{{if gt .SelectedEpisodePage 1}}<input type="hidden" name="episode_page" value="{{.SelectedEpisodePage}}">{{end}}</span>{{end}}<span class="rating-label" id="rating-label">Your rating</span>
+        <span class="segmented">{{/* Pressing the selected choice again clears it, as on the TV. */}}<button data-rating="loved_it" name="rating" value="{{if eq .Media.Rated "loved_it"}}clear_rating{{else}}loved_it{{end}}" aria-pressed="{{eq .Media.Rated "loved_it"}}">Loved it</button><button data-rating="liked_it" name="rating" value="{{if eq .Media.Rated "liked_it"}}clear_rating{{else}}liked_it{{end}}" aria-pressed="{{eq .Media.Rated "liked_it"}}">Liked it</button><button data-rating="not_my_thing" name="rating" value="{{if eq .Media.Rated "not_my_thing"}}clear_rating{{else}}not_my_thing{{end}}" aria-pressed="{{eq .Media.Rated "not_my_thing"}}">Not for me</button></span>
+        {{if .Notice}}<span class="rating-status" role="status">{{.Notice}}</span>{{end}}
+      </form>{{end}}
+      {{if .Media.Technical}}<p class="technical">Picture {{.Media.Technical}}</p>{{end}}
+    </div>
+  </section>{{if .Error}}<div class="notice error" role="alert">{{.Error}}</div>{{end}}
+  {{if .Episodes}}<section class="episodes" id="episodes"><div class="section-head"><h2>Episodes</h2>
+    {{if gt (len .Seasons) 1}}<form class="season-picker" action="/media/{{.Media.ID}}" method="get" hx-get="/media/{{.Media.ID}}" hx-trigger="change, submit" hx-target="#episodes-shell" hx-select="#episodes-shell"{{if or .Media.FavoriteURL .Media.RatingURL .TV}} hx-select-oob="{{if .Media.FavoriteURL}}#details-favorite-return:outerHTML{{end}}{{if .Media.RatingURL}}{{if .Media.FavoriteURL}},{{end}}#rating-series-context:outerHTML{{end}}{{if .TV}}{{if or .Media.FavoriteURL .Media.RatingURL}},{{end}}#tv-series-context:outerHTML{{end}}"{{end}} hx-swap="outerHTML" hx-replace-url="true"><label><span class="sr-only">Season</span><select id="season-select" name="season">{{range .Seasons}}<option value="{{.}}" {{if eq . $.SelectedSeason}}selected{{end}}>Season {{.}}</option>{{end}}</select></label><button class="no-js-only" type="submit">Show</button></form>{{end}}</div>
+    <div id="episodes-shell">{{range .Episodes}}<article><a href="{{.Href}}" data-play-id="{{.ID}}"><div class="episode-art">{{if .Image}}<img src="{{.Image}}?w=160" srcset="{{.Image}}?w=160 160w, {{.Image}}?w=320 320w" sizes="160px" alt="" loading="lazy" decoding="async" width="160" height="90">{{else}}<span aria-hidden="true">{{.Number}}</span>{{end}}{{if .Progress}}<progress class="progress" aria-label="{{if eq .Progress 100}}Watched{{else}}{{.Progress}} percent watched{{end}}" value="{{.Progress}}" max="100"></progress>{{end}}</div><div class="episode-copy"><h3 dir="auto">{{.Title}}</h3><p class="episode-meta">{{.Meta}}</p>{{if .Plot}}<p class="episode-plot" dir="auto">{{.Plot}}</p>{{end}}</div></a></article>{{end}}
+    {{if or .EpisodePrev .EpisodeNext}}<nav class="hero-actions" aria-label="Episode pages" hx-replace-url="true">{{if .EpisodePrev}}<a class="button" href="{{.EpisodePrev}}">Previous episodes</a>{{end}}{{if .EpisodeNext}}<a class="button" href="{{.EpisodeNext}}">More episodes</a>{{end}}</nav>{{end}}</div>
+  </section>{{else if and (eq .Media.Kind "SERIES") (not .Error)}}<section class="episodes" id="episodes">{{template "state" (stateView "series" "No episodes yet" "Check back when your provider publishes episodes for this series." "" "")}}</section>{{end}}
+  {{else if .Error}}{{template "state" (stateView "info" "Couldn’t load this title" .Error "/" "Back home")}}{{else}}{{template "state" (stateView "info" "That title is unavailable" "It may have left your provider's catalog. Try searching for it." "/" "Back home")}}{{end}}
+</div>{{end}}

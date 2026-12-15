@@ -1,0 +1,12 @@
+{{define "content"}}<div class="page narrow settings-page"><header class="page-head"><h1>Settings</h1>{{if .Viewer.Name}}<p>Signed in as {{.Viewer.Name}}.</p>{{end}}</header>{{if .Error}}<p role="alert" class="notice error">{{.Error}}</p>{{end}}
+{{if .Profiles}}<section class="settings-group" aria-labelledby="profiles-title"><h2 id="profiles-title">Who’s watching?</h2>
+<form method="post" action="/profiles/select" hx-boost="false" class="hero-actions">
+<input type="hidden" name="csrf" value="{{.Viewer.CSRF}}">{{range .Profiles}}<button name="profile" value="{{.ID}}" aria-pressed="{{eq .ID $.ActiveProfile}}" {{if eq .ID $.ActiveProfile}}class="button primary"{{end}}>{{.Name}}{{if .IsKids}} · Kids{{end}}</button>{{end}}</form>
+{{if lt (len .Profiles) 8}}<details class="add-profile"><summary>Add a profile</summary><form method="post" action="/profiles/create" hx-boost="false" class="guide-picker"><input type="hidden" name="csrf" value="{{.Viewer.CSRF}}"><label>Profile name <input required maxlength="40" name="name"></label><label class="check"><input type="checkbox" name="kids"> Kids profile</label><button type="submit">Create profile</button></form></details>{{end}}
+</section>{{end}}
+<section class="settings-group" aria-labelledby="library-title"><h2 id="library-title">Library</h2><div class="settings-list">
+<a href="/providers"><span><strong>Providers</strong><small>Add, edit or switch the services you watch</small></span>{{template "icon" "chevron"}}</a>
+<a href="/hidden-channels"><span><strong>Hidden channels</strong><small>See and restore channels you hid</small></span>{{template "icon" "chevron"}}</a>
+</div></section>
+<section class="settings-group" aria-labelledby="about-title"><h2 id="about-title">About</h2><dl class="settings-facts"><div><dt>Playback</dt><dd>Live TV and on-demand video play right here in your browser.</dd></div><div><dt>Privacy</dt><dd>Your provider passwords stay encrypted and are never shown again.</dd></div></dl></section>
+{{if .Viewer.CSRF}}<form method="post" action="/auth/logout"><input type="hidden" name="csrf" value="{{.Viewer.CSRF}}"><button class="button danger" type="submit">Sign out</button></form>{{else if .Viewer.Name}}<p class="notice">Account changes are disabled in this preview.</p>{{else}}<a class="button primary" href="/auth/login">Sign in</a>{{end}}</div>{{end}}

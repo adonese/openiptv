@@ -1,0 +1,1 @@
+DROP TABLE content_identity_epoch_changes;

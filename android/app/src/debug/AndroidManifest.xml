@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name="dev.mohamed.openiptv.debug.DebugProvisionReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="dev.mohamed.openiptv.community.debug.PROVISION_PROVIDER" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name="dev.mohamed.openiptv.debug.DebugAccountReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="dev.mohamed.openiptv.community.debug.START_TV_SIGN_IN" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,53 @@
+[
+  {
+    "mal_id": 21,
+    "type": "TV",
+    "themoviedb_id": {
+      "tv": 37854
+    }
+  },
+  {
+    "mal_id": 269,
+    "type": "TV",
+    "themoviedb_id": {
+      "tv": 30984
+    },
+    "season": {
+      "tmdb": 1
+    }
+  },
+  {
+    "mal_id": 53998,
+    "type": "TV",
+    "themoviedb_id": {
+      "tv": 30984
+    },
+    "season": {
+      "tmdb": 2
+    },
+    "episode_offset": {
+      "tmdb": 13
+    }
+  },
+  {
+    "mal_id": 500,
+    "type": "MOVIE",
+    "themoviedb_id": {
+      "movie": 456
+    }
+  },
+  {
+    "mal_id": 21,
+    "type": "TV",
+    "themoviedb_id": {
+      "tv": 123
+    }
+  },
+  {
+    "mal_id": 0,
+    "type": "TV",
+    "themoviedb_id": {
+      "tv": -1
+    }
+  }
+]

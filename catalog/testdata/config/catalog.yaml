@@ -1,0 +1,38 @@
+# Only the settings exercised by the configuration contract tests.
+check_on_start: false
+scheduled_stream_checks: false
+account_auth:
+  enabled: true
+  issuer: https://identity.example.invalid/realms/openiptv
+  jwks_url: https://identity.example.invalid/realms/openiptv/protocol/openid-connect/certs
+  api_audience: openiptv-catalog-api
+  allowed_azp: [openiptv-tv, openiptv-mobile, openiptv-web]
+legacy_personalization: {enabled: false}
+media_segments:
+  private_use_only: true
+  skipdb: {enabled: true}
+  analyzer: {enabled: false}
+anime_filler:
+  enabled: true
+  myanimelist_source: auto
+  aniskip: true
+  refresh_interval: 168h
+  temporal: {task_queue: openiptv-catalog, namespace: default, host_port: 'temporal.example.test:7233'}
+metadata_enrichment:
+  tmdb:
+    enabled: true
+    discovery: true
+    episodes: true
+    request_timeout: 10s
+    maximum_concurrency: 4
+    requests_per_minute: 300
+    daily_request_budget: 200000
+    fact_ttl: 4320h
+recommendations:
+  ai_reranker:
+    enabled: true
+    model: test-model
+    reasoning_effort: low
+    request_timeout: 90s
+    candidate_limit: 300
+    temporal: {host_port: 'temporal.example.test:7233', namespace: default, task_queue: openiptv-recommendations}

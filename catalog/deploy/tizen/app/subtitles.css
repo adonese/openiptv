@@ -1,0 +1,62 @@
+/* In-app subtitles over the AVPlay plane (subtitles.js).
+   The TV rasterizes in software: no blur, no blurred text-shadow, no backdrop-filter.
+   Only the text box repaints, when a cue changes; lifting above the OSD is one transform. */
+.tvs {
+  --tvs-unit: calc(100vh / 1080);      /* sizes below are pixels on the 1080p canvas */
+  --tvs-lift: calc(var(--tvs-unit) * -290);
+  position: absolute; z-index: 1; inset: 0;
+  pointer-events: none;
+  color: var(--tvs-foreground, #fff);
+  font-family: "Archivo", "Tizen Sans Arabic", "TizenSansArabic", "SamsungOneArabic", "Samsung One Arabic",
+    "SamsungOneUIArabic", "Noto Sans Arabic", "Noto Naskh Arabic", "Geeza Pro", "Tahoma", "Segoe UI", sans-serif;
+  font-weight: 600;
+  font-stretch: 100%;
+  font-size: calc(var(--tvs-unit) * 48);
+  line-height: 1.3;
+  text-align: center;
+}
+.tvs-size-s { font-size: calc(var(--tvs-unit) * 40); }
+.tvs-size-m { font-size: calc(var(--tvs-unit) * 48); }
+.tvs-size-l { font-size: calc(var(--tvs-unit) * 58); }
+.tvs-size-xl { font-size: calc(var(--tvs-unit) * 70); }
+
+.tvs-region {
+  position: absolute; left: 10%; right: 10%;
+  display: flex; flex-direction: column; align-items: center; gap: calc(var(--tvs-unit) * 4);
+}
+.tvs-bottom { bottom: calc(var(--tvs-unit) * 81); }        /* 7.5 % of the height */
+.tvs-pos-raised .tvs-bottom { bottom: calc(var(--tvs-unit) * 173); }  /* clears burned-in captions */
+.tvs-top { top: calc(var(--tvs-unit) * 65); }
+.tvs-region:empty { display: none; }
+
+/* While the player's controls show, the bottom lines move up above them on their own layer. */
+.tvs-bottom { transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
+.tvs.is-lifted .tvs-bottom { transform: translateY(var(--tvs-lift)); }
+
+.tvs-line {
+  max-width: 100%; margin: 0;
+  overflow-wrap: break-word;           /* a word breaks only when it can't fit; Arabic keeps its joins */
+  text-wrap: balance;                  /* two even rows, not a long row and an orphan (Chrome 114+) */
+  unicode-bidi: isolate;               /* each line keeps the direction subtitles.js gives it (dir) */
+}
+.tvs-line > span {
+  padding: .06em .32em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;         /* every wrapped row keeps its own box */
+  border-radius: .12em;
+  text-shadow: var(--tvs-edge, none);
+}
+.tvs-bg-box .tvs-line > span { background: var(--tvs-fill, rgba(0, 0, 0, .66)); }
+.tvs-bg-solid .tvs-line > span { background: #000; }
+/* Outline: eight hard shadows, zero blur radius — cheap, unlike a blurred shadow. */
+.tvs-bg-outline .tvs-line > span {
+  background: transparent;
+  text-shadow: .05em 0 0 #000, -.05em 0 0 #000, 0 .05em 0 #000, 0 -.05em 0 #000,
+    .035em .035em 0 #000, -.035em .035em 0 #000, .035em -.035em 0 #000, -.035em -.035em 0 #000;
+}
+.tvs-line i { font-style: italic; }
+.tvs-line b { font-weight: 800; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tvs-bottom { transition: none; }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "openiptv-browser-tests",
+  "private": true,
+  "description": "Browser regression tests for the web and Samsung TV clients",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test internal/webapp/tests/player.test.cjs",
+    "test:web": "node --test internal/webapp/tests/remote.test.cjs internal/webapp/tests/browse.test.cjs",
+    "test:tizen": "node --test --test-concurrency=2 deploy/tizen/tests/*.test.cjs"
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0",
+    "playwright": "1.66.0",
+    "pngjs": "7.0.0"
+  }
+}

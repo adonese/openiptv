@@ -1,0 +1,361 @@
+kind: ConfigMap
+data:
+  config.yaml: |
+    database_url_file: /run/secrets/catalog-url
+    http_request_timeout: 30s
+    temporal:
+      host_port: temporal.example.test:7233
+      namespace: default
+      task_queue: openiptv-catalog
+    sources:
+      - name: bbc-live
+        broadcaster: BBC
+        url: https://www.bbc.com/sport/football/scores-fixtures
+        live_updates: true
+      - name: bbc
+        broadcaster: BBC
+        url: https://www.bbc.com/sport/football/scores-fixtures
+        date_path_days: 30
+      - name: bbc-serie-a
+        broadcaster: BBC
+        league: Italy - Italian Serie A
+        url: https://www.bbc.com/sport/football/italian-serie-a/scores-fixtures
+        month_path_months: 1
+      - name: bbc-bundesliga
+        broadcaster: BBC
+        league: Germany - German Bundesliga
+        url: https://www.bbc.com/sport/football/german-bundesliga/scores-fixtures
+        month_path_months: 1
+      - name: bbc-la-liga
+        broadcaster: BBC
+        league: Spain - Spanish La Liga
+        url: https://www.bbc.com/sport/football/spanish-la-liga/scores-fixtures
+        month_path_months: 1
+      - name: bbc-champions-league
+        broadcaster: BBC
+        league: UEFA Champions League
+        url: https://www.bbc.com/sport/football/champions-league/scores-fixtures
+        month_path_months: 1
+      - name: laliga-ea-sports
+        broadcaster: LALIGA
+        league: LALIGA EA SPORTS
+        url: https://www.laliga.com/en-GB/laliga-easports/results
+      - name: laliga-hypermotion
+        broadcaster: LALIGA
+        league: LALIGA HYPERMOTION
+        url: https://www.laliga.com/en-GB/laliga-hypermotion/results
+      - name: bundesliga
+        broadcaster: Bundesliga
+        league: Bundesliga
+        url: https://www.bundesliga.com/en/bundesliga/matchday
+      - name: 2-bundesliga
+        broadcaster: Bundesliga
+        league: 2. Bundesliga
+        url: https://www.bundesliga.com/en/2bundesliga/matchday
+    sports_guide_sources:
+      - name: bein-mena
+        kind: bein
+        url: "https://www.bein.com/en/epg-ajax-template/?action=epg_fetch&category=sports&cdate={date}&language=EN&loadindex=0&mins=00&offset=0&postid=25356&serviceidentity=bein.net"
+        timezone: Asia/Qatar
+        days: 3
+        regions: [AR, 4K]
+      - name: sky-uk
+        kind: sky-uk
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/4002,4010,1289,1290"
+        timezone: Europe/London
+        days: 3
+        regions: [UK, 4K]
+      - name: tnt-uk
+        kind: sky-uk
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/3625,3627,3629,4040"
+        timezone: Europe/London
+        days: 3
+        regions: [UK, 4K]
+        services:
+          "3625": TNT Sports 1
+          "3627": TNT Sports 2
+          "3629": TNT Sports 3
+          "4040": TNT Sports 4
+      - name: movistar-laliga
+        kind: movistar
+        channel: "M+ LALIGA"
+        url: "https://www.movistarplus.es/programacion-tv/mliga/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-dazn-laliga
+        kind: movistar
+        channel: "DAZN LALIGA"
+        url: "https://www.movistarplus.es/programacion-tv/daznli/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-laliga-hdr
+        kind: movistar
+        channel: "M+ LALIGA HDR"
+        url: "https://www.movistarplus.es/programacion-tv/mliguh/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: sky-uk-news
+        kind: sky-uk
+        fallback: true
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/3020,1023,1121"
+        timezone: Europe/London
+        days: 3
+        regions: [UK]
+        services:
+          "3020": BBC Parliament
+          "1023": Al Jazeera English
+          "1121": France 24
+      - name: sky-uk-entertainment
+        kind: sky-uk
+        fallback: true
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/6534,4066,3021,2080"
+        timezone: Europe/London
+        days: 3
+        regions: [UK]
+        services:
+          "6534": ITV 4
+          "4066": Sky Witness
+          "3021": BBC Alba
+          "2080": BBC Three
+      - name: sky-uk-factual-kids
+        kind: sky-uk
+        fallback: true
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/1165,4077"
+        timezone: Europe/London
+        days: 3
+        regions: [UK]
+        services:
+          "1165": Sky Nature
+          "4077": Cartoon Network
+      - name: sky-uk-factual-plus-one
+        kind: sky-uk
+        fallback: true
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/3760,5245,5452,3592"
+        timezone: Europe/London
+        days: 3
+        regions: [UK]
+        services:
+          "3760": Discovery History +1
+          "5245": Discovery Turbo +1
+          "5452": Investigation Discovery +1
+          "3592": Food Network +1
+      - name: sky-uk-cinema
+        kind: sky-uk
+        fallback: true
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/4033,4018,4062"
+        timezone: Europe/London
+        days: 3
+        regions: [UK]
+        services:
+          "4033": Sky Cinema Animation
+          "4018": Sky Cinema Family
+          "4062": Sky Cinema Thriller
+      - name: sky-uk-religion
+        kind: sky-uk
+        fallback: true
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/3105,5541,3392"
+        timezone: Europe/London
+        days: 3
+        regions: [UK]
+        services:
+          "3105": GOD Channel
+          "5541": Daystar
+          "3392": Son Life
+      - name: sky-uk-lifestyle-music
+        kind: sky-uk
+        fallback: true
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/1169,3831"
+        timezone: Europe/London
+        days: 3
+        regions: [UK]
+        services:
+          "1169": Hobby Maker
+          "3831": MTV
+      - name: sky-uk-bbc-tv
+        kind: sky-uk
+        fallback: true
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/3000,2082,2083,2081,2075,3015,3019,2086"
+        timezone: Europe/London
+        days: 3
+        regions: [UK]
+        services:
+          "3000": BBC One London
+          "2082": BBC One Scotland
+          "2083": BBC One Wales
+          "2081": BBC One NI
+          "2075": BBC Two England
+          "3015": BBC Two Wales
+          "3019": BBC Two Northern Ireland
+          "2086": BBC Four
+      - name: sky-uk-bbc-radio
+        kind: sky-uk
+        fallback: true
+        url: "https://awk.epgsky.com/hawk/linear/schedule/{date}/2111,2112,2113,2114,2026,2128,2126,2127,2120"
+        timezone: Europe/London
+        days: 3
+        regions: [UK]
+        services:
+          "2111": BBC Radio 1
+          "2112": BBC Radio 2
+          "2113": BBC Radio 3
+          "2114": BBC Radio 4
+          "2026": BBC Radio 5 Live
+          "2128": BBC Radio 4 Extra
+          "2126": BBC Radio 1Xtra
+          "2127": BBC Radio 6 Music
+          "2120": BBC Radio Asian Network
+      - name: movistar-la-1
+        kind: movistar
+        fallback: true
+        channel: "La 1"
+        url: "https://www.movistarplus.es/programacion-tv/tve/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-tcm
+        kind: movistar
+        fallback: true
+        channel: "TCM"
+        url: "https://www.movistarplus.es/programacion-tv/tcm/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-boing
+        kind: movistar
+        fallback: true
+        channel: "Boing"
+        url: "https://www.movistarplus.es/programacion-tv/boing/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-nickelodeon
+        kind: movistar
+        fallback: true
+        channel: "Nickelodeon"
+        url: "https://www.movistarplus.es/programacion-tv/nick/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-mtv
+        kind: movistar
+        fallback: true
+        channel: "MTV"
+        url: "https://www.movistarplus.es/programacion-tv/mtv/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-mezzo
+        kind: movistar
+        fallback: true
+        channel: "Mezzo"
+        url: "https://www.movistarplus.es/programacion-tv/mezzo/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-mezzo-live
+        kind: movistar
+        fallback: true
+        channel: "Mezzo Live"
+        url: "https://www.movistarplus.es/programacion-tv/mezzli/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-bbc-food
+        kind: movistar
+        fallback: true
+        channel: "BBC Food"
+        url: "https://www.movistarplus.es/programacion-tv/bbfoo/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-la-2
+        kind: movistar
+        fallback: true
+        channel: "LA 2"
+        url: "https://www.movistarplus.es/programacion-tv/la2/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-24-horas
+        kind: movistar
+        fallback: true
+        channel: "24 Horas"
+        url: "https://www.movistarplus.es/programacion-tv/24h/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-clan
+        kind: movistar
+        fallback: true
+        channel: "Clan TVE"
+        url: "https://www.movistarplus.es/programacion-tv/clantv/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-national-geographic
+        kind: movistar
+        fallback: true
+        channel: "National Geographic"
+        url: "https://www.movistarplus.es/programacion-tv/natgeo/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-dmax
+        kind: movistar
+        fallback: true
+        channel: "DMAX"
+        url: "https://www.movistarplus.es/programacion-tv/dcrmax/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: movistar-warner-tv
+        kind: movistar
+        fallback: true
+        channel: "Warner TV"
+        url: "https://www.movistarplus.es/programacion-tv/tnt/{date}"
+        timezone: Europe/Madrid
+        days: 3
+        regions: [ES]
+      - name: tv2000-it
+        kind: tv2000
+        fallback: true
+        url: "https://www.tv2000.it/guida-tv/?date={date}"
+        timezone: Europe/Rome
+        days: 3
+        regions: [IT]
+      - name: mediaset-it
+        kind: mediaset
+        fallback: true
+        url: "https://api-ott-prod-fe.mediaset.net/PROD/play/feed/allListingFeedEpg/v2.0?byListingTime={date}"
+        timezone: Europe/Rome
+        days: 3
+        regions: [IT]
+        services:
+          "R4": Rete 4
+          "TS": Mediaset Twentyseven
+      - name: mediaset-it-cinema
+        kind: mediaset
+        fallback: true
+        url: "https://api-ott-prod-fe.mediaset.net/PROD/play/feed/allListingFeedEpg/v2.0?byListingTime={date}"
+        timezone: Europe/Rome
+        days: 3
+        regions: [IT]
+        services:
+          "LB": Canale 20
+          "B6": Cine 34
+      - name: ard-de-public
+        kind: ard
+        fallback: true
+        url: "https://programm-api.ard.de/program/api/program?day={date}"
+        timezone: Europe/Berlin
+        days: 3
+        regions: [DE]
+        services:
+          "radiobremen": Radio Bremen
+          "arte": ARTE
+          "3sat": 3sat
+          "alpha": ARD-alpha
+          "phoenix": phoenix

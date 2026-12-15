@@ -1,0 +1,474 @@
+/* OpenIPTV for Samsung TV — night-room palette shared with the Fire TV app.
+   Motion is transform/opacity only so the TV compositor never repaints a page. */
+:root {
+  --ink: #080c12;
+  --ink-2: #0e141c;
+  --ink-3: #16202b;
+  --ink-4: #1f2b38;
+  --line: #2a3747;
+  --text: #e4e9f0;
+  --text-2: #c3cfdc;          /* plot and credits: quieter than text, louder than muted */
+  --muted: #93a6ba;
+  --signal: #62d8b0;
+  --signal-ink: #00382a;
+  --signal-wash: rgba(98, 216, 176, .08);  /* a selected row at rest */
+  --steel: #9fc9e6;
+  --gold: #e7c27c;
+  --on-air: #d93a3a;
+  --danger: #ff9b94;          /* a destructive label at rest */
+  --danger-ink: #a3141f;      /* the same label on the white focus fill */
+  --plate: rgba(8, 12, 18, .85);           /* badges and captions over artwork */
+  /* Surfaces (D7): dark surfaces carry content; a light surface appears only on the focused control. */
+  --tile: var(--ink-3);       /* channel tiles, logo art, stage and Details logo boxes */
+  --panel: var(--ink-2);      /* sheets, dialogs, toasts */
+  --scrim: rgba(8, 12, 18, .9);            /* behind every sheet and dialog, and the open rail */
+  --live: #ba2438;            /* the LIVE badge fill: the only red surface */
+  /* The small rounded light plate a channel logo sits on inside a dark tile (a background layer). */
+  --logo-plate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='100%25' height='100%25' rx='12' fill='%23d5dde6'/%3E%3C/svg%3E");
+  --ease: cubic-bezier(.2, .8, .2, 1);
+
+  /* Spacing: 6 px steps at 1rem = 24 px. */
+  --sp-1: .25rem; --sp-2: .5rem; --sp-3: .75rem; --sp-4: 1rem; --sp-5: 1.5rem; --sp-6: 2rem; --sp-7: 3rem;
+  /* Layout grid: rail | page start | content | page edge. Page heads, shelves, grids and
+     category columns start on --page-start and stop at --edge. */
+  --rail: 5.6rem;
+  --edge: 3rem;
+  --page-top: 2.6rem;
+  --page-start: 1.6rem;
+  --card-gap: var(--sp-4);    /* between cards in a shelf or grid */
+  --shelf-gap: var(--sp-5);   /* between shelves */
+  /* Radii (D2), three shapes and a badge: 12 px for every card, tile, row and settings row;
+     a pill for every button and chip; 20 px for sheets, dialogs and toasts; 6 px for badges. */
+  --r-badge: .25rem; --r-card: .5rem; --r-panel: .84rem; --r-pill: 99rem;
+  --r-small: var(--r-badge); --r-row: var(--r-card);   /* older names, same values */
+
+  /* Type roles (D6) at 1rem = 24px on the 1920 canvas. One size, weight and line height per
+     role, all at the normal width (the wide face is the wordmark's alone). Nothing under 24 px
+     except the badge. Use the .t-* classes below or these tokens; no literal weights. */
+  --fs-display: 3.4rem; --fs-h1: 2.2rem; --fs-h2: 1.33rem; --fs-title: 1rem;
+  --fs-body: 1rem; --fs-meta: 1rem; --fs-badge: .83rem;
+  --fs-caption: var(--fs-meta);   /* retired: counts, kickers and legends are meta now */
+  --fw-display: 700; --fw-h1: 700; --fw-h2: 650; --fw-title: 600; --fw-body: 450; --fw-meta: 500; --fw-badge: 700;
+  --fw-label: var(--fw-title);    /* button and chip labels */
+  --lh-display: 1.05; --lh-h1: 1.1; --lh-title: 1.3; --lh-body: 1.5;
+  --ls-display: -.02em; --ls-h1: -.015em;
+
+  /* Focus (D1): white = focused; mint = selected or primary at rest; red = the LIVE badge only.
+     Cards: the art lifts (--lift) and takes a 3 px white ring; the label below does not move.
+     Buttons, chips, rows, sheet rows and the rail: white fill, ink text, no scale. */
+  --focus: var(--text);
+  --focus-ink: var(--ink);
+  --focus-ring: 0 0 0 .125rem var(--ink), 0 0 0 .25rem var(--focus);
+  --lift: 1.06;
+  --control-h: 2.6rem;        /* buttons and chips */
+  --quick: .16s;
+  color-scheme: dark;
+  font-family: "Archivo", "SamsungOne", "Tizen Sans", system-ui, "Segoe UI", sans-serif;
+  font-size: clamp(14px, 1.25vw, 28px);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  background: var(--ink);
+  color: var(--text);
+}
+/* Held keys drop the card lift so a fast run doesn't animate every card it passes.
+   Only cards: changing an inherited property on :root re-styled every element (~100 ms on the TV). */
+.tv-fast .lib-card { transition-duration: 0s; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; overflow: hidden; background: var(--ink); font-weight: var(--fw-body); }
+#resume-live {
+  position: fixed; z-index: 65; bottom: 2rem; right: var(--edge); max-width: 40vw;
+  padding: .5rem 1rem; border-radius: var(--r-pill); border-color: var(--signal);
+  background: var(--ink-2); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#resume-live .resume-hint { margin-left: .7rem; opacity: .72; }
+#resume-live::before {
+  content: ""; display: inline-block; margin-right: .6rem; border-block: .3rem solid transparent;
+  border-left: .5rem solid var(--signal);
+}
+button, input { font: inherit; color: inherit; }
+/* A plain button is a secondary pill; components below shape their own. */
+button {
+  border: 1px solid var(--line); background: var(--ink-3); border-radius: var(--r-pill);
+  padding: .5rem 1.15rem; cursor: pointer;
+  transition: transform var(--quick) var(--ease), background-color var(--quick), border-color var(--quick);
+}
+button:disabled { opacity: .5; cursor: default; }
+/* One focus language: white means focused, mint means selected or primary at rest.
+   The outline is only the fallback for a control without its own white fill. */
+button:focus, [tabindex="0"]:focus { outline: .2rem solid var(--focus); outline-offset: .14rem; }
+input:focus { outline: .2rem solid var(--focus); outline-offset: .1rem; }
+/* Text fields: the field's own border turns white. Sliders and checkboxes keep their own focus. */
+input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):focus {
+  outline: none; border-color: var(--focus) !important; box-shadow: 0 0 0 .1rem var(--focus);
+}
+#settings button:focus, #account-screen button:not(.account-viewers button):focus, #resume-live:focus,
+#device-notice button:focus, .tv-remote-prompt button:focus {
+  outline: none; background: var(--focus); color: var(--focus-ink); border-color: var(--focus);
+}
+/* Destructive actions (Sign out, Remove …): a warm label at rest, the same label on the white fill. */
+button.is-danger { color: var(--danger); }
+button.is-danger:focus { color: var(--danger-ink) !important; }
+.lib-visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+/* Type roles as classes (D6): put one on any new text and set no size or weight of your own. */
+.t-display { font-size: var(--fs-display); line-height: var(--lh-display); font-weight: var(--fw-display); letter-spacing: var(--ls-display); }
+.t-h1 { font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-h1); letter-spacing: var(--ls-h1); }
+.t-h2 { font-size: var(--fs-h2); line-height: var(--lh-title); font-weight: var(--fw-h2); }
+.t-title { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: var(--fw-title); }
+.t-body { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: var(--fw-body); }
+.t-meta { font-size: var(--fs-meta); line-height: var(--lh-title); font-weight: var(--fw-meta); color: var(--muted); }
+.t-badge { font-size: var(--fs-badge); line-height: var(--lh-title); font-weight: var(--fw-badge); letter-spacing: .02em; }
+
+#shell { height: 100vh; display: flex; position: relative; }
+
+/* The rail stays an icon column; focusing it slides labels in over a scrim. */
+aside {
+  position: fixed; z-index: 60; top: 0; bottom: 0; left: 0; width: var(--rail);
+  display: flex; flex-direction: column;
+  padding: 2rem 0 2.25rem 1.05rem; overflow: visible;
+}
+aside:focus-within { width: 18rem; }
+#nav-scrim {
+  position: fixed; z-index: 55; inset: 0; pointer-events: none; opacity: 0;
+  /* V10: near-solid under the label column (page text must not read through), then a short fade. */
+  background: linear-gradient(90deg, var(--ink) 0, rgba(8, 12, 18, .96) 19rem, rgba(8, 12, 18, .9) 22rem, rgba(8, 12, 18, 0) 28rem);
+  transition: opacity .22s var(--ease);
+}
+aside:focus-within + #nav-scrim { opacity: 1; }
+.brand { flex: none; display: flex; align-items: center; gap: 1rem; height: 3.4rem; margin: 0 0 1.2rem; white-space: nowrap; }
+/* The O of Open with its on-air light: the splash mark at rest (index.html .bl-mark). */
+/* Only the first-paint geometry and motion live in index.html. A later wait
+   uncovers the same ring with two solid rectangles clipped at its vertical axis. */
+.bl-half { top:calc(-.12em - 2px); left:.38em; width:calc(.5em + 2px); height:calc(1em + 4px); overflow:hidden; }
+.bl-half+.bl-half { left:calc(-.12em - 2px); }
+.bl-half::before { content:""; position:absolute; top:-1px; bottom:-1px; left:0; right:-1px; background:var(--bl-bg,#080c12);
+  transform-origin:0 50%; animation:bl-sweep .46s cubic-bezier(.45,0,.75,.5) both; }
+.bl-half+.bl-half::before { left:-1px; right:0; transform-origin:100% 50%; animation-delay:.46s; animation-timing-function:cubic-bezier(.25,.5,.55,1); }
+.bl-drawn .bl-half { display:none; }
+.bl-lit .bl-light { animation:none; }
+.bl-still .bl-light { animation:none; will-change:auto; }
+.bl-still .bl-light::after { animation-delay:var(--bl-phase,0s); }
+.bl-still::before { display:none; }
+.bl-label { margin-top:calc(var(--bl-size, 4rem)*.2); color:var(--muted,#93a6ba); font-size:1.15rem; animation:bl-in .4s .7s ease-out backwards; }
+.bl-label:empty { display:none; }
+.tvp-resume-cover.bl-host { --bl-bg:#000; --bl-size:min(3.75vw,6.67vh); }
+.bl-wait { display:flex; align-items:center; gap:.8rem; animation:bl-in .24s .3s ease-out backwards; }
+.bl-wait .bl-mark { --bl-size:1.4rem; }
+.bl-in { animation:bl-in .2s ease-out; }
+.bl-out { animation:bl-out .32s cubic-bezier(.4,0,.2,1) both; }
+/* A quick Back can expose the native video plane before the startup splash finishes fading. */
+:root.tv-mini #brand-loader.bl-out { visibility: hidden; }
+@keyframes bl-sweep { 99% { opacity:1; } to { transform:rotate(180deg); opacity:0; } }
+@keyframes bl-in { from { opacity:0; } }
+/* The opening 51 ms of the fade lets the compositor draw the underlying page. */
+@keyframes bl-out { 0%,16% { opacity:.999; } to { opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .bl-mark .bl-half { display:none; } }
+/* The atlas is a lossless sample of the vector at the two positions on the
+   1080p canvas. Its lower row includes the ink housing once the pop finishes.
+   Mint layers commute where the wave crosses the mint ring. The housing stays
+   above the wave and the red light retains its independent opacity animation. */
+@media (width:1920px) and (height:1080px) and (resolution:1dppx) {
+  .bl-texture:not(.tv-high-contrast) #brand-loader { background:transparent; }
+  .bl-texture:not(.tv-high-contrast) #brand-loader::before { content:""; position:absolute; top:0; left:0;
+    width:calc(1vw + 1px); height:calc(1vh + 1px); transform-origin:0 0; transform:scale(100);
+    background:var(--bl-bg); will-change:transform; z-index:-3; }
+  .bl-texture:not(.tv-high-contrast) #brand-loader .bl-mark { border-color:transparent; border-radius:0;
+    background:url(brand-ring.webp) var(--bl-column,left) top / 200% 200% no-repeat border-box; }
+  #brand-loader.bl-caption { --bl-column:right; }
+  .bl-texture:not(.tv-high-contrast) #brand-loader.bl-lit .bl-mark { background:none; }
+  .bl-texture:not(.tv-high-contrast) #brand-loader.bl-lit .bl-mark::before { z-index:-2; }
+  .bl-texture:not(.tv-high-contrast) #brand-loader.bl-lit .bl-mark::after { content:""; position:absolute; z-index:-1;
+    top:50%; left:50%; margin:-.5em; width:1em; height:1em;
+    background:url(brand-ring.webp) var(--bl-column,left) bottom / 200% 200% no-repeat; }
+  .bl-texture:not(.tv-high-contrast) #brand-loader.bl-lit .bl-light { background:transparent; will-change:auto; }
+  .bl-texture:not(.tv-high-contrast) #brand-loader.bl-lit .bl-light::after { inset:12px auto auto 12px; width:50px; height:50px; }
+}
+.brand-mark { --bl-size: 3.4rem; --bl-bg: var(--ink); }
+.brand-word {
+  font-weight: 800; font-stretch: 125%; font-size: 1.45rem; letter-spacing: -.02em;
+  opacity: 0;
+}
+/* Labels appear without per-item animation; the scrim is the one animated layer. */
+aside:focus-within .brand-word { opacity: 1; }
+nav {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+}
+nav::-webkit-scrollbar { display: none; }
+nav button {
+  /* 3rem rows inside 2rem/2.25rem vertical safe margins keep all eleven entries clear of 1080p overscan. */
+  position: relative; flex: none; display: flex; align-items: center; gap: 1.05rem; width: 3.4rem; height: 3rem; margin: 0; padding: 0 .9rem 0 .82rem;
+  border: 0; border-radius: var(--r-pill); background: transparent; color: var(--muted); text-align: left;
+  font-weight: var(--fw-title); white-space: nowrap;
+}
+.nav-icon {
+  flex: none; width: 1.75rem; height: 1.75rem; fill: none; stroke: currentColor; stroke-width: 1.7;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.nav-label {
+  opacity: 0; transform: translateX(-.6rem); overflow: hidden; text-overflow: ellipsis;
+}
+aside:focus-within .nav-label { opacity: 1; transform: none; }
+/* Collapsed buttons are icon-sized so a pointer can still reach the page beside them. */
+/* Open, labels read at full strength and the current page is a selected row (mint on a mint wash),
+   like a category or Settings section; the white fill marks focus. */
+aside:focus-within nav button { width: 16rem; color: var(--text-2); }
+nav button[aria-current="page"], aside:focus-within nav button[aria-current="page"] { color: var(--signal); }
+aside:focus-within nav button[aria-current="page"] { background: var(--signal-wash); }
+nav button[aria-current="page"]::before {
+  content: ""; position: absolute; left: .15rem; width: .3rem; height: 1.3rem; border-radius: var(--r-pill); background: var(--signal);
+}
+nav button:focus, aside:focus-within nav button:focus { outline: none; background: var(--focus); color: var(--focus-ink); }
+nav button:focus::before { display: none; }
+nav button:focus .nav-icon { stroke-width: 2; }
+nav button[data-route="account"] { margin-top: 1.2rem; }
+
+main {
+  flex: 1; min-width: 0; margin-left: var(--rail); padding: 2.6rem var(--edge) 4rem 1.6rem;
+  overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
+  /* An opaque scroller can scroll on the compositor without losing LCD text. */
+  background: var(--ink);
+}
+main::-webkit-scrollbar { display: none; }
+
+/* Settings and account share one quiet form language. */
+.settings-content { max-width: 40rem; }
+.settings-content h1 {
+  margin: 0 0 1.4rem; font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-h1); letter-spacing: var(--ls-h1);
+}
+.settings-content h2 { margin: 0 0 .8rem; font-size: var(--fs-h2); font-weight: var(--fw-h2); }
+.settings-content p { color: var(--muted); line-height: 1.5; }
+.source-types, .actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1.15rem 0; }
+.source-types button[aria-pressed="true"] { color: var(--signal); border-color: var(--signal); }
+#connection label { display: block; font-weight: var(--fw-title); margin: .9rem 0 .35rem; }
+#connection input {
+  display: block; width: 100%; padding: .7rem .9rem; background: var(--ink-2);
+  border: 1px solid var(--line); border-radius: var(--r-card);
+}
+.primary { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); font-weight: var(--fw-label); }
+#source-list button, #restore-list button { display: block; width: 100%; margin: .5rem 0; border-radius: var(--r-card); text-align: left; }
+#hidden-channels { margin-top: 2rem; }
+/* Toasts: one bottom-centre card, opaque fill and a hairline, no shadow to rasterize. The
+   device notice only informs, so it never takes a pointer click from the page or player under it. */
+#device-notice { pointer-events: none; }
+#device-notice, .tv-remote-prompt {
+  position: fixed; z-index: 110; left: 50%; bottom: var(--sp-5); transform: translateX(-50%); max-width: 60vw;
+  padding: var(--sp-3) var(--sp-5); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--ink-3);
+  font-weight: var(--fw-label);
+}
+#account-access { margin: .6rem 0 1.4rem; }
+#account-screen button { margin: .35rem .55rem .35rem 0; }
+#account-screen label { display: block; margin: 1rem 0; }
+#account-screen input:not([type="checkbox"]) {
+  display: block; margin-top: .4rem; padding: .7rem; background: var(--ink-2); border: 1px solid var(--line); border-radius: var(--r-card);
+}
+.account-qr {
+  display: block; width: min(13rem, 40vh); height: auto; image-rendering: pixelated;
+  padding: .6rem; border-radius: var(--r-card); background: #fff;
+}
+.account-code {
+  display: block; font-size: var(--fs-h1); font-weight: var(--fw-h1); letter-spacing: .14em; margin: .5rem 0;
+  font-variant-numeric: tabular-nums;
+}
+/* Who's watching: large avatar tiles, centred like the Fire TV picker. */
+#account-screen.account-picker {
+  display: flex; flex-direction: column; align-items: center; max-width: none; padding-top: 12vh; text-align: center;
+}
+.account-picker h1 { margin-bottom: 2.8rem; font-size: var(--fs-display); }
+.account-picker > div { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.account-viewers { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.4rem; width: 100%; margin: 0 0 2.6rem; }
+#account-screen .account-viewers button {
+  display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 9rem; margin: 0; padding: 0;
+  border: 0; background: none; color: var(--muted); font-size: var(--fs-title); font-weight: var(--fw-title);
+}
+.account-avatar {
+  display: grid; place-items: center; width: 7.6rem; height: 7.6rem; border-radius: 50%;
+  background: var(--avatar, var(--signal)); color: var(--ink);
+  font-size: 3.2rem; font-weight: var(--fw-display); line-height: 1;
+  transition: transform var(--quick) var(--ease);
+}
+#account-screen .account-viewers button:focus { outline: none; color: var(--text); transform: none; }
+.account-viewers button:focus .account-avatar { transform: scale(var(--lift)); box-shadow: var(--focus-ring); }
+.account-viewers button[aria-pressed="true"] { color: var(--text); }
+
+@media (max-width: 780px) {
+  :root { --rail: 0px; --edge: 1rem; }
+  #shell { flex-direction: column; }
+  aside, aside:focus-within { position: static; width: 100%; padding: .8rem 1rem; }
+  .brand { margin: 0; height: auto; }
+  .brand-word, .nav-label { opacity: 1; transform: none; }
+  nav { display: flex; overflow-x: auto; overflow-y: visible; padding: .3rem; }
+  nav button { width: auto; height: auto; padding: .5rem .8rem; }
+  nav button[data-route="account"] { margin-top: 0; }
+  main { margin-left: 0; padding: 1.5rem 1rem 3rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --quick: 0s; }
+}
+
+/* Phone sign-in: QR on the left, the code and instructions beside it. */
+#account-screen > .account-has-qr {
+  display: grid; grid-template-columns: auto minmax(0, 42rem); grid-template-rows: auto auto 1fr; gap: .4rem 2.6rem; align-items: start;
+}
+#account-screen > .account-has-qr > .account-qr { grid-row: 1 / 4; width: min(15rem, 42vh); }
+#account-screen > .account-has-qr > [role="status"] { grid-column: 2; margin: .4rem 0 0; font-size: var(--fs-body); overflow-wrap: anywhere; }
+#account-screen > .account-has-qr > .account-code { grid-column: 2; margin: .2rem 0 .8rem; font-size: 2.8rem; color: var(--signal); white-space: nowrap; }
+#account-screen > .account-has-qr > button { grid-column: 2; justify-self: start; }
+
+/* Exit confirmation: the shared dialog panel (ui-scrim + ui-panel, see Components); focus starts on Stay. */
+#exit-sheet .ui-button { min-width: 8rem; }
+
+/* Ambient screen: the viewer's picks full-bleed, a clock, one crossfade per slide. */
+#ambient {
+  position: fixed; inset: 0; z-index: 120; overflow: hidden; background: var(--ink);
+}
+#ambient[hidden] { display: none; }
+.ambient-art {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  opacity: 0; transition: opacity 1.8s ease; will-change: opacity;
+}
+.ambient-art.is-front { opacity: 1; }
+.ambient-scrim {
+  position: absolute; inset: 0;
+  background: linear-gradient(0deg, rgba(8, 12, 18, .88) 0%, rgba(8, 12, 18, .35) 38%, rgba(8, 12, 18, 0) 60%),
+    linear-gradient(180deg, rgba(8, 12, 18, .6) 0%, rgba(8, 12, 18, 0) 26%);
+}
+.ambient-clock { position: absolute; top: 2.4rem; right: var(--edge, 3rem); text-align: right; }
+.ambient-time { margin: 0; font-size: 4.6rem; font-weight: var(--fw-body); line-height: 1; font-variant-numeric: tabular-nums; }
+.ambient-date { margin: .5rem 0 0; color: var(--muted); font-size: var(--fs-h2); }
+#ambient:not(.has-art) .ambient-clock { top: 50%; right: 50%; transform: translate(50%, -50%); text-align: center; }
+#ambient:not(.has-art) .ambient-time { font-size: 7rem; }
+.ambient-copy { position: absolute; left: var(--edge, 3rem); bottom: 3.2rem; max-width: 46vw; }
+.ambient-copy.is-right { left: auto; right: var(--edge, 3rem); text-align: right; }
+.ambient-reason { margin: 0 0 .4rem; color: var(--steel); font-size: var(--fs-h2); font-weight: var(--fw-meta); }
+.ambient-title { margin: 0; font-size: var(--fs-display); font-weight: var(--fw-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
+.ambient-hint { margin: .9rem 0 0; color: var(--muted); font-size: var(--fs-meta); }
+@media (prefers-reduced-motion: reduce) { .ambient-art { transition: none; } }
+
+.tv-remote-prompt { display: flex; align-items: center; gap: .8rem; z-index: 125; }
+
+/* Settings (settings.js): sections on the left, the chosen section's rows on the right.
+   The page doesn't scroll; the pane slides by transform inside its clip, like browse.
+   Flat fills and borders only. Selected = mint, focused = white fill. */
+#settings { overflow: hidden; }
+#settings .settings-content { display: flex; flex-direction: column; max-width: none; height: 100%; }
+.set-layout { display: flex; gap: 2.6rem; flex: 1; min-height: 0; }
+.set-sections { flex: none; display: flex; flex-direction: column; gap: .3rem; width: 15rem; }
+#settings .set-entry {
+  width: 100%; min-height: 3.2rem; padding: .6rem 1rem; border: 0; border-radius: var(--r-card);
+  background: transparent; color: var(--muted); text-align: left; font-weight: var(--fw-title);
+}
+#settings .set-entry[aria-selected="true"] { color: var(--signal); background: var(--signal-wash); }
+#settings .set-entry:focus { background: var(--focus); color: var(--focus-ink); }
+.set-pane-clip { flex: 1; min-width: 0; overflow: hidden; }
+.set-pane { max-width: 46rem; padding: 0 .3rem 30vh; }
+.set-section > * + * { margin-top: .6rem; }
+#settings .set-section h2 { margin: 1.4rem 0 .6rem; font-size: var(--fs-h2); }
+#settings .set-row, #restore-list button {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; width: 100%; min-height: 3.4rem;
+  margin: 0; padding: .7rem 1.2rem; border: 1px solid var(--line); border-radius: var(--r-card);
+  background: var(--ink-3); text-align: left; font-weight: var(--fw-title);
+}
+#restore-list button + button { margin-top: .5rem; }
+#about-rows { display: grid; gap: .6rem; }
+.set-note { max-width: 40rem; margin: .9rem .2rem 0; color: var(--muted); font-size: var(--fs-meta); line-height: 1.45; }
+.set-value { color: var(--muted); font-weight: var(--fw-meta); text-align: right; }
+#settings .set-row:focus .set-value { color: var(--ink-4); }
+/* Read-only facts share the row (V84); OK can't act on them, so focus rings them in white instead of filling. */
+#settings .set-row.is-info:focus { outline: none; background: var(--ink-3); color: var(--text); border-color: var(--focus); box-shadow: 0 0 0 .1rem var(--focus); }
+#settings .set-row.is-info:focus .set-value { color: var(--muted); }
+/* First run: no menu and no sections, just sign-in and the provider form. */
+#settings.is-setup .set-sections { display: none; }
+#settings.is-setup .set-section + .set-section { margin-top: 1.6rem; }
+/* Choice sheets reuse Details' right-hand panel (library.css .lib-sheet). */
+.set-sheet-list { display: grid; gap: .6rem; }
+/* A selected row (V74, V42): mint text and a mint check at its end, no mint ring at rest. */
+.set-choice[aria-pressed="true"], .lib-sheet-row[aria-pressed="true"] {
+  padding-right: 3rem; color: var(--signal);
+  background: var(--ink-3) no-repeat right 1rem center / 1.1rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%2362d8b0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+.lib-sheet .set-choice[aria-pressed="true"]:focus, .lib-sheet .lib-sheet-row[aria-pressed="true"]:focus {
+  color: var(--focus-ink); border-color: var(--focus);
+  background: var(--focus) no-repeat right 1rem center / 1.1rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23080c12' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+}
+
+:root.tv-high-contrast {
+  --ink: #000; --ink-2: #000; --ink-3: #111; --ink-4: #151515;
+  --line: #fff; --text: #fff; --muted: #eee; --signal: #ff0; --signal-ink: #000;
+  --steel: #fff; --gold: #ff0;
+}
+.tv-high-contrast :is(button, input, [tabindex]):focus-visible {
+  outline: .2rem solid #ff0 !important; outline-offset: -.2rem;
+}
+.tv-high-contrast [role=listbox]:focus [aria-selected=true] { outline: .2rem solid #ff0; }
+.tv-high-contrast :is(.lib-stage-copy, .lib-detail-copy, .tvp-panel, .tvp-menu) {
+  background-color: #000; color: #fff;
+}
+
+/* perf: the scrim is fully transparent beyond its last stop. Limit the
+   blended surface to that width and paint a rail step in a single frame. */
+#nav-scrim { right: auto; width: min(100%, 28rem); }
+#navigation button { transition: none; }
+
+/* ── Components (ux-system; markup from ui.js TVUI) ─────────────────────────────────────────
+   Buttons (D1, D2): one pill, one height. Secondary = ink-3 + hairline; primary = mint at rest;
+   danger = a warm label at rest; quiet = translucent over artwork. Focused = white fill, ink
+   text, no scale; a danger label stays dark red on the white fill. */
+.ui-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+  min-height: var(--control-h); padding: .45rem 1.3rem; border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--ink-3); color: var(--text); font: inherit; font-size: var(--fs-title); font-weight: var(--fw-label);
+  line-height: var(--lh-title); white-space: nowrap;
+}
+.ui-button.is-primary { background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+.ui-button.is-danger { color: var(--danger); }
+.ui-button.is-quiet { background: rgba(22, 32, 43, .72); }
+.ui-button[aria-pressed="true"] { border-color: var(--signal); color: var(--signal); }
+.ui-button:focus { outline: none; background: var(--focus); border-color: var(--focus); color: var(--focus-ink); }
+.ui-button.is-danger:focus { color: var(--danger-ink); }
+.ui-icon { flex: none; width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Dialog and sheet (D8): one panel over a .9 scrim. Centre = a dialog (title, one sentence,
+   actions); .is-side = the right-hand sheet for lists, whose rows are rows (12 px), not pills. */
+.ui-scrim {
+  position: fixed; z-index: 130; inset: 0; display: grid; place-items: center; background: var(--scrim);
+}
+.ui-panel {
+  width: min(36rem, 90vw); padding: 2rem 2.2rem 2.2rem; border: 1px solid var(--line); border-radius: var(--r-panel);
+  background: var(--panel); color: var(--text); text-align: start;
+}
+.ui-panel-title { margin: 0 0 .6rem; font-size: var(--fs-h2); line-height: var(--lh-title); font-weight: var(--fw-h2); }
+.ui-panel-body { margin: 0 0 1.6rem; color: var(--text-2); font-size: var(--fs-body); line-height: var(--lh-body); }
+.ui-panel-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ui-scrim.is-side { place-items: stretch end; }
+.ui-panel.is-side {
+  display: flex; flex-direction: column; width: min(40rem, 46vw); height: 100%; overflow: hidden;
+  padding: var(--page-top) var(--edge) 2rem 2rem; border-width: 0 0 0 1px; border-radius: 0;
+}
+.ui-panel.is-side .ui-panel-actions { flex-direction: column; flex-wrap: nowrap; }
+.ui-panel.is-side .ui-button { justify-content: flex-start; min-height: 3.2rem; border-radius: var(--r-card); }
+/* The older right-hand sheet (.lib-sheet: Versions, Settings choices, Guide options) takes the
+   same scrim: a spread-only shadow, painted once when it opens, no blur. */
+.lib-sheet { box-shadow: 0 0 0 100vmax var(--scrim); }
+/* Toast: one bottom-centre card. */
+.ui-toast { display: flex; align-items: center; gap: .8rem; border-radius: var(--r-panel); }
+.ui-toast-icon { flex: none; width: 1.4rem; height: 1.4rem; fill: none; stroke: var(--signal); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ui-toast-copy { display: flex; flex-direction: column; gap: .1rem; }
+.ui-toast-hint { color: var(--muted); font-weight: var(--fw-meta); }
+/* Empty, loading and error states: centred in the content area. */
+.ui-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem;
+  min-height: 56vh; padding: 2rem var(--edge); text-align: center;
+}
+.ui-state-icon { width: 4rem; height: 4rem; margin-bottom: .4rem; fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.ui-state.is-error .ui-state-icon { stroke: var(--danger); }
+.ui-state-title { margin: 0; font-size: var(--fs-h2); line-height: var(--lh-title); font-weight: var(--fw-h2); }
+.ui-state-text { margin: 0; max-width: 32rem; color: var(--muted); font-size: var(--fs-body); line-height: var(--lh-body); }
+.ui-state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: .8rem; }
+/* Badges (D4): at most two per card, only when they tell siblings apart. */
+.ui-badge {
+  display: inline-block; padding: .1rem .4rem; border-radius: var(--r-badge); background: var(--plate); color: var(--text);
+  font-size: var(--fs-badge); font-weight: var(--fw-badge); line-height: var(--lh-title); letter-spacing: .02em;
+}
+.ui-badge.is-live { background: var(--live); color: #fff; letter-spacing: .05em; }
+.ui-badge.is-new { background: var(--signal); color: var(--signal-ink); }

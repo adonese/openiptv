@@ -1,0 +1,5 @@
+**
+!themes/openiptv/login/theme.properties
+!themes/openiptv/login/messages/*.properties
+!themes/openiptv/login/resources/css/*.css
+!themes/openiptv/login/resources/js/*.js

@@ -1,0 +1,21 @@
+{
+  "found": true,
+  "results": [
+    {
+      "skipType": "op",
+      "episodeLength": 1400,
+      "interval": {
+        "startTime": 14.913,
+        "endTime": 161.003
+      }
+    },
+    {
+      "skipType": "recap",
+      "episodeLength": 1437.333,
+      "interval": {
+        "startTime": 180,
+        "endTime": 220
+      }
+    }
+  ]
+}

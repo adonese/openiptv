@@ -1,0 +1,12 @@
+{{define "content"}}<section class="page">
+  <a class="text-link" href="{{.Media.SectionHref}}">Back to details</a>
+  <h1>{{.Title}}</h1>
+  <div id="source-list">
+    {{if .Error}}<p role="alert">{{.Error}}</p>
+    <a class="text-link" href="{{.Media.SectionHref}}/sources" hx-get="{{.Media.SectionHref}}/sources" hx-target="#source-list" hx-select="#source-list" hx-swap="outerHTML ignoreTitle:true" hx-push-url="false">Try again</a>
+    {{else if .Sources}}<nav aria-label="Other sources" hx-replace-url="true">
+      {{range .Sources}}<a href="{{.Href}}" data-source-choice>{{.Label}}</a>{{end}}
+    </nav>
+    {{else}}<p role="status">No other sources are available for this title.</p>{{end}}
+  </div>
+</section>{{end}}

@@ -1,0 +1,24 @@
+{{define "card"}}<article class="card tone-{{.Tone}}" data-card-id="{{.ID}}"{{if .ActivityToken}} data-activity="{{.ActivityToken}}" data-csrf="{{.CSRF}}"{{if .Activity.DeliveryID}} data-exposure{{end}}{{end}} data-preview-metadata="{{.PreviewMetadata}}" data-preview-plot="{{.PreviewPlot}}" data-preview-kind="{{.Kind}}" data-preview-image="{{.Image}}" data-preview-monogram="{{.Monogram}}"{{if .DetailsHref}} data-preview-details="{{.DetailsHref}}"{{end}}>
+  <a class="card-link" href="{{.Href}}" aria-label="{{.Title}}">
+    <div class="art">{{if .Image}}<img src="{{.Image}}?w=320" srcset="{{.Image}}?w=160 160w, {{.Image}}?w=320 320w, {{.Image}}?w=640 640w" sizes="(max-width:390px) 50vw, (max-width:760px) 68vw, (max-width:1150px) 24vw, 17vw" alt="" loading="{{if .ImageEager}}eager{{else}}lazy{{end}}"{{if .ImageHighPriority}} fetchpriority="high"{{end}} decoding="async" width="320" height="180">{{else}}<span class="monogram" aria-hidden="true">{{.Monogram}}</span>{{end}}
+      {{if eq .Kind "LIVE"}}<span class="kind live">Live</span>{{end}}{{if .VIP}}<span class="vip">VIP</span>{{end}}
+      {{if .Progress}}<progress class="progress" aria-label="{{.Progress}} percent watched" value="{{.Progress}}" max="100"></progress>{{end}}
+    </div>
+    <h3 dir="auto">{{.Title}}</h3>{{if .Subtitle}}<p>{{.Subtitle}}</p>{{end}}
+  </a>
+  <button type="button" class="card-preview" aria-label="Preview {{.Title}}" aria-controls="browse-preview">Preview</button>
+  {{if .DetailsHref}}<a class="card-details" href="{{.DetailsHref}}" aria-label="{{if eq .Kind "EPISODE"}}Series details for {{.Title}}{{else}}Details for {{.Title}}{{end}}">Details</a>{{end}}
+  {{if .FavoriteURL}}<div class="card-action"{{if .FavoriteCopies}} data-favorite-copies="{{.FavoriteCopies}}"{{end}}><form method="post" action="{{.FavoriteURL}}" hx-post="{{.FavoriteURL}}" {{if eq .FavoriteContext "favorites"}}hx-target="closest .card"{{else}}hx-target="closest .card-action" hx-select=".card-action"{{end}} hx-swap="outerHTML">
+    <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="{{if .Favorite}}remove{{else}}add{{end}}"><input type="hidden" name="return_to" value="{{.ReturnTo}}">{{if .FavoriteContext}}<input type="hidden" name="context" value="{{.FavoriteContext}}">{{end}}
+    <button type="submit" aria-label="{{if .Favorite}}Remove {{.Title}} from favorites{{else}}Add {{.Title}} to favorites{{end}}" title="Favorite">{{if .Favorite}}★{{else}}☆{{end}}</button>
+  </form></div>{{end}}
+</article>{{end}}
+
+{{define "preview"}}<section class="browse-preview tone-{{.Tone}}" id="browse-preview" aria-label="Selected title" aria-live="off" data-preview-id="{{.ID}}" data-preview-kind="{{.Kind}}" data-preview-activity="{{.ActivityToken}}">
+  <div class="preview-art art"><span class="monogram" data-preview-fallback aria-hidden="true">{{.Monogram}}</span>{{if .Image}}<img src="{{.Image}}?w=640" alt="" width="640" height="360" decoding="async" fetchpriority="high">{{end}}</div>
+  <div class="preview-copy"><h2 data-preview-title dir="auto">{{.Title}}</h2><p class="preview-meta" data-preview-meta>{{.PreviewMetadata}}</p><p class="preview-plot" data-preview-description dir="auto">{{.PreviewPlot}}</p><div class="preview-actions"><a class="button primary" data-preview-open href="{{.Href}}">{{if or (eq .Kind "LIVE") (eq .Kind "EPISODE")}}Watch now{{else}}View details{{end}}</a><a class="button" data-preview-details-link{{if .DetailsHref}} href="{{.DetailsHref}}" aria-label="{{if eq .Kind "EPISODE"}}Series details for {{.Title}}{{else}}Details for {{.Title}}{{end}}"{{else}} hidden href="{{.Href}}"{{end}}>Details</a></div></div>
+</section>{{end}}
+
+{{define "grid"}}<div class="card-grid" id="browse-results" data-section="{{.Active}}">{{range .Cards}}{{template "card" .}}{{else}}{{if not $.Error}}{{if and (eq $.Active "favorites") (not $.Query) (or (not $.Sort) (eq $.Sort "provider_order"))}}{{template "state" (stateView "favorites" "No favorites yet" "Save channels, movies and series to find them quickly here." "/" "Browse home")}}{{else if or $.Query $.CategoryID $.Type (and $.Sort (ne $.Sort "provider_order"))}}{{template "state" (stateView "search" "Nothing matches" "Try another word, category or order." (printf "/%s" $.Active) "Clear filters")}}{{else}}{{template "state" (stateView "search" "Nothing matches" "Try another word, category or order." "" "")}}{{end}}{{end}}{{end}}</div>{{end}}
+
+{{define "rail"}}<section class="rail" aria-labelledby="rail-{{.ID}}"><div class="section-head"><h2 id="rail-{{.ID}}">{{.Title}}</h2>{{if .Href}}<a href="{{.Href}}">View all</a>{{end}}</div><div class="rail-track">{{range .Cards}}{{template "card" .}}{{end}}</div></section>{{end}}

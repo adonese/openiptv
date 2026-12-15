@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
+        id="https://watch.example.invalid/tizen" version="2.8.33" viewmodes="maximized">
+  <tizen:application id="OpenTVDev1.Web" package="OpenTVDev1" required_version="6.0"/>
+  <name>OpenIPTV</name>
+  <content src="index.html"/>
+  <icon src="icon.png"/>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:app-control>
+    <tizen:src name="index.html" reload="disable"/>
+    <tizen:operation name="http://samsung.com/appcontrol/operation/eden_resume"/>
+  </tizen:app-control>
+  <tizen:app-control>
+    <tizen:src name="index.html" reload="disable"/>
+    <tizen:operation name="http://tizen.org/appcontrol/operation/search"/>
+  </tizen:app-control>
+  <tizen:privilege name="http://developer.samsung.com/privilege/voicecontrol"/>
+  <tizen:privilege name="http://tizen.org/privilege/internet"/>
+  <tizen:privilege name="http://tizen.org/privilege/tv.inputdevice"/>
+  <tizen:privilege name="http://developer.samsung.com/privilege/network.public"/>
+  <!-- The account grant is kept in the platform key manager, which survives updates. -->
+  <tizen:privilege name="http://tizen.org/privilege/keymanager"/>
+  <tizen:privilege name="http://tizen.org/privilege/application.launch"/>
+  <tizen:metadata key="http://samsung.com/tv/metadata/use.preview" value="bg_service"/>
+  <tizen:service id="OpenTVDev1.service" auto-restart="false">
+    <tizen:content src="service/preview.js"/>
+    <tizen:name>OpenIPTV Preview</tizen:name>
+    <tizen:icon src="icon.png"/>
+    <tizen:description>Updates Continue watching and For you on Smart Hub</tizen:description>
+    <tizen:category name="http://tizen.org/category/service"/>
+  </tizen:service>
+  <!-- User-selected providers, artwork and stream CDNs can have different origins. -->
+  <access origin="*"/>
+  <tizen:setting screen-orientation="landscape" context-menu="disable"
+                 background-support="disable" encryption="disable" hwkey-event="enable"/>
+  <tizen:metadata key="http://samsung.com/tv/metadata/use.network" value="false"/>
+  <tizen:metadata key="http://samsung.com/tv/metadata/use.keypad.without.useraction" value="false"/>
+  <tizen:metadata key="http://samsung.com/tv/metadata/use.conformant" value="floating"/>
+</widget>

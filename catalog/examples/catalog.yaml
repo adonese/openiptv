@@ -1,0 +1,17 @@
+# Loopback, two empty databases and no scheduled provider requests.
+listen_addr: "127.0.0.1:8088"
+database_url: "postgres:///iptv?host=/var/run/postgresql"
+archive_database_url: "postgres:///iptv_archive?host=/var/run/postgresql"
+sync_on_start: false
+sync_interval: "0s"
+check_on_start: false
+scheduled_stream_checks: false
+account_auth:
+  enabled: false
+legacy_personalization:
+  enabled: false
+# For imports, configure an authorized source and set the login in your private
+# encrypted secrets document. Select a sync interval explicitly.
+# upstream:
+#   base_url: https://provider.example.invalid
+#   provider_name: My provider

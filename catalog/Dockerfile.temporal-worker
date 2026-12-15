@@ -1,0 +1,13 @@
+FROM golang:1.27.4-alpine AS build
+
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY cmd/iptv-temporal-worker ./cmd/iptv-temporal-worker
+COPY internal/myanimelist ./internal/myanimelist
+COPY internal/temporalworker ./internal/temporalworker
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/iptv-temporal-worker ./cmd/iptv-temporal-worker
+
+FROM gcr.io/distroless/static-debian12:nonroot
+COPY --from=build /out/iptv-temporal-worker /usr/local/bin/iptv-temporal-worker
+ENTRYPOINT ["/usr/local/bin/iptv-temporal-worker"]

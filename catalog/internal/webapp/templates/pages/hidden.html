@@ -1,0 +1,18 @@
+{{define "content"}}<div class="page narrow">
+  <header class="page-head"><h1>Hidden channels</h1><p>Channels you hid from your account. Restoring one shows it again wherever it is available.</p></header>
+  {{if .Notice}}<div class="notice" role="status">{{.Notice}}</div>
+  {{else if .Error}}<div class="notice error" role="alert">{{.Error}}</div><a class="button" href="/hidden-channels">First page</a>
+  {{else}}
+    {{if .Cards}}<section class="provider-list" aria-label="Hidden channels">
+      {{range .Cards}}<article>
+        <span>Hidden channel</span><div><h2>{{.Title}}</h2><p>{{.Subtitle}}</p></div>
+        <form method="post" action="{{.HideURL}}" hx-post="{{.HideURL}}" hx-target="closest article" hx-swap="outerHTML">
+          <input type="hidden" name="csrf" value="{{.CSRF}}"><input type="hidden" name="action" value="remove"><input type="hidden" name="return_to" value="{{.ReturnTo}}">
+          <button type="submit" aria-label="Restore {{.Title}}">Restore</button>
+        </form>
+      </article>{{end}}
+    </section>{{else}}{{if .NextCursor}}{{template "state" (stateView "live" "No hidden channels on this page" "Older changes may include more hidden channels." "" "")}}{{else}}{{template "state" (stateView "live" "No hidden channels on this page" "Channels you hide from a channel’s details appear here." "" "")}}{{end}}{{end}}
+    {{if or .BrowseFirstURL .NextCursor}}<nav class="hero-actions" aria-label="Hidden channel pages">{{if .BrowseFirstURL}}<a class="button" href="{{.BrowseFirstURL}}">First page</a>{{end}}{{if .NextCursor}}<a class="button" href="{{.NextCursor}}">Next hidden channels</a>{{end}}</nav>{{end}}
+  {{end}}
+  <p><a class="text-link" href="/settings">Back to settings</a></p>
+</div>{{end}}

@@ -1,0 +1,9 @@
+/* Inset input outlines remain visible inside the theme's clipped field wrappers. */
+.tv-navigation :focus {
+  outline: 4px solid #c8ff35 !important;
+  outline-offset: 3px;
+  scroll-margin: 16px;
+}
+.tv-navigation input:focus {
+  outline-offset: -4px;
+}

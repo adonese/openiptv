@@ -1,0 +1,20 @@
+{{define "content"}}<div class="page">
+  <header class="page-head"><h1>Sport</h1><p>Live and upcoming football over the next seven days.</p></header>
+  {{if .Error}}<div class="notice error">{{.Error}}</div>{{end}}
+  <form class="filters sports-filters" action="/sports" method="get" hx-get="/sports" hx-trigger="change, submit" hx-target="#sports-results" hx-select="#sports-results" hx-swap="outerHTML" hx-replace-url="true">
+    <label>Competition<select id="sports-league" name="league">
+      <option value="">All matches</option>
+      {{range .FixtureLeagues}}<option value="{{.ID}}" {{if eq $.FixtureLeague .ID}}selected{{end}}>{{.Name}} ({{.Count}})</option>{{end}}
+    </select></label>
+    <button class="button no-js-only" type="submit">Show matches</button>
+  </form>
+  <div id="sports-results">{{if not .Error}}<p class="result-count">{{.FixtureTotal}} matches · Page {{.FixturePage}}</p>
+  <div class="fixture-list">
+    {{range .Fixtures}}<article class="fixture"><time>{{.Kickoff}}</time><div><span>{{.League}}</span><h2>{{.Teams}}</h2>{{if .Channel}}<p>{{.Channel}}</p>{{end}}</div>{{if .Href}}<a class="button {{if .Live}}primary{{end}}" href="{{.Href}}" data-play-id="{{.ID}}" aria-label="{{if .Live}}Watch {{.Teams}} live{{else}}Open channel for {{.Teams}}{{end}}">{{if .Live}}Watch live{{else}}Open channel{{end}}</a>{{end}}</article>
+    {{else}}{{template "state" (stateView "sports" "No matches this week" "Check again closer to kickoff." "/live" "Browse live TV")}}{{end}}
+  </div>
+  {{if or .FixturePrev .FixtureNext}}<nav class="fixture-pagination" aria-label="Fixture pages">
+    {{if .FixturePrev}}<a class="button" href="{{.FixturePrev}}">Previous</a>{{end}}
+    {{if .FixtureNext}}<a class="button" href="{{.FixtureNext}}">Next matches</a>{{end}}
+  </nav>{{end}}{{end}}</div>
+</div>{{end}}

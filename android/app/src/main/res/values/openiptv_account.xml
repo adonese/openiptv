@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="openiptv_account_oidc_issuer" translatable="false">https://identity.example.invalid/realms/openiptv</string>
+    <string name="openiptv_account_api_base_url" translatable="false">https://catalog.example.invalid/account</string>
+    <string name="openiptv_account_catalog_api_base_url" translatable="false">https://catalog.example.invalid</string>
+    <string name="openiptv_account_tv_client_id" translatable="false">openiptv-tv</string>
+    <string name="openiptv_account_mobile_client_id" translatable="false">openiptv-mobile</string>
+    <string name="openiptv_account_mobile_redirect_uri" translatable="false">openiptv-community://oauth/callback</string>
+    <bool name="openiptv_account_enabled">false</bool>
+    <integer name="openiptv_account_reminder_days">30</integer>
+</resources>

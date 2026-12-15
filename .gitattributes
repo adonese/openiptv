@@ -1,0 +1,14 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.webp binary
+*.png binary
+*.woff2 binary
+*.mp4 binary
+*.mkv binary
+*.ts binary
+*.ac3 binary
+*.eac3 binary

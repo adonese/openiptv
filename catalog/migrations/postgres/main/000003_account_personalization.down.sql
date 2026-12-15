@@ -1,0 +1,9 @@
+DROP TABLE IF EXISTS default_owner_event_backup;
+DROP TABLE IF EXISTS default_owner_progress_backup;
+DROP TABLE IF EXISTS default_owner_migrations;
+DROP INDEX IF EXISTS account_playback_events_retention;
+DROP INDEX IF EXISTS account_playback_progress_series_feed;
+DROP INDEX IF EXISTS account_playback_progress_feed;
+DROP TABLE IF EXISTS account_playback_events;
+DROP TABLE IF EXISTS account_playback_progress;
+DROP TABLE IF EXISTS account_profiles;

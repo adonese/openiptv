@@ -1,0 +1,789 @@
+.tv-library {
+  --poster-w: 9.4rem;
+  --wide-w: 14.6rem;
+  --gap: var(--card-gap);
+  position: relative;
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: break-word;
+}
+
+/* Page heading: a wide, heavy grotesque — the brand's voice on every page. */
+.lib-page-head { display: flex; align-items: flex-end; flex-wrap: wrap; gap: .6rem 1.4rem; margin: 0 0 1.6rem; }
+.lib-page-head h1 {
+  flex: 1 1 auto; order: 1; margin: 0; min-width: 0;
+  font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-h1); letter-spacing: var(--ls-h1);
+}
+.lib-page-head[data-count]:not([data-count=""])::after {
+  content: attr(data-count); order: 2; padding-bottom: .3rem; color: var(--muted); font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+.lib-page-head > .lib-controls { order: 3; margin: 0; }
+.lib-back {
+  order: 0; flex-basis: 100%; width: max-content; max-width: max-content; margin: 0 0 .2rem;
+  padding: .35rem .9rem; border-color: transparent; background: transparent; color: var(--muted); font-size: var(--fs-caption);
+}
+.lib-back { padding-left: 2rem; background: no-repeat .7rem 50% / .9rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%2393a6ba' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m15 5-7 7 7 7'/%3E%3C/svg%3E"); }
+.lib-back:focus { background: var(--text) no-repeat .7rem 50% / .9rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23080c12' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m15 5-7 7 7 7'/%3E%3C/svg%3E"); }
+.lib-back + h1 { flex-basis: 100%; }
+.lib-back:focus { color: var(--ink); outline: none; }
+.tv-library h2 { margin: 0 0 .7rem; font-size: var(--fs-h2); line-height: var(--lh-title); font-weight: var(--fw-h2); }
+
+/* Buttons and chips: one pill. Primary = mint fill, secondary = ink fill and hairline,
+   quiet = translucent (over artwork), chip = a shorter toggle. Focused = white fill, no scale. */
+.lib-section-head, .lib-controls, .lib-search { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.lib-section-head { margin-bottom: .2rem; }
+.lib-section-head h2 { margin: 0; }
+.lib-rail-count { color: var(--muted); font-size: var(--fs-caption); }
+.lib-controls, .lib-search { margin-bottom: 1.2rem; }
+.lib-button, .lib-chip, .lib-choice {
+  min-height: var(--control-h); padding: .45rem 1.15rem; border-radius: var(--r-pill); border: 1px solid var(--line);
+  background: var(--ink-3); font-weight: var(--fw-label);
+}
+.lib-chip { min-height: 2.3rem; padding: .35rem 1rem; font-size: var(--fs-body); }
+.lib-chip-count { color: var(--muted); font-weight: var(--fw-body); }
+.lib-chip[aria-pressed=true], .lib-button[aria-pressed=true] { border-color: var(--signal); color: var(--signal); }
+.lib-primary {
+  padding: .45rem 1.7rem; background: var(--signal); color: var(--signal-ink);
+  border-color: var(--signal); font-weight: var(--fw-label);
+}
+.lib-primary { padding-left: 2.8rem; background: var(--signal) no-repeat 1.25rem 50% / .95rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2300382a' d='M7 4.5v15l12.5-7.5z'/%3E%3C/svg%3E"); }
+.lib-ghost { background: transparent; }
+.tv-library .lib-button:focus, .tv-library .lib-chip:focus, .tv-library .lib-choice:focus {
+  outline: none; background-color: var(--focus); color: var(--focus-ink); border-color: var(--focus);
+}
+
+/* One card per work (editions.js): how many copies sit behind it; Details lists them. */
+.lib-card-versions { display: block; margin: .1rem .15rem 0; line-height: var(--lh-title); text-align: start; color: var(--muted); font-size: var(--fs-meta); font-weight: var(--fw-meta); }
+.lib-card:focus .lib-card-versions { color: var(--text); }
+
+/* Cards — poster, landscape, channel and text tiles — share one radius, one art treatment
+   and one focus: the card lifts on its own layer and its art takes the spread-only ring. */
+.lib-card {
+  position: relative; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start;
+  min-width: 0; padding: 0; border: 0; border-radius: var(--r-card); background: transparent; color: inherit; text-align: start;
+  transition: transform var(--quick) var(--ease);
+}
+/* D1: the art lifts and takes the ring; the label under it stays put and only brightens. Cards
+   whose label sits inside the tile (View all, genre and schedule tiles) lift whole. */
+.lib-card:focus { outline: none; z-index: 3; }
+.lib-card:focus > .lib-art, .lib-card-more:focus, .lib-genre-tile:focus, .home-text-tile:focus {
+  transform: scale(var(--lift)); will-change: transform;
+}
+/* V23: a card's lines share one edge whatever the script: an Arabic title keeps its own direction
+   (dir=auto, plaintext) but sits on the same left edge as the year under it. */
+.lib-card-title, .lib-card-meta { display: block; line-height: var(--lh-title); text-align: left; }
+.lib-card-title {
+  margin: .6rem .15rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--muted); font-size: var(--fs-title); font-weight: var(--fw-title);
+}
+.lib-card:focus .lib-card-title { color: var(--text); }
+/* V22: a poster title gets two lines ("The Pagan King", not "The Pagan Ki…"). Always two lines tall, so
+   every row of a virtual grid measures the same as its first card. */
+.lib-card-poster .lib-card-title {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; height: calc(2em * var(--lh-title));
+  white-space: normal; overflow-wrap: anywhere;
+}
+.lib-card-meta { color: var(--muted); font-size: var(--fs-meta); font-weight: var(--fw-meta); font-variant-numeric: tabular-nums; }
+.lib-card > .lib-card-meta { margin: .12rem .15rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Mixed-script titles keep their own direction; the ellipsis lands at the true end. */
+.lib-card-title, .lib-card > .lib-card-meta { unicode-bidi: plaintext; }
+.lib-art {
+  position: relative; width: 100%; height: 0; padding-bottom: 150%; overflow: hidden; border-radius: var(--r-card);
+  background: linear-gradient(160deg, var(--ink-4), var(--ink-2)); color: #6d8197;
+  transform-origin: 50% 60%; transition: transform var(--quick) var(--ease);
+}
+.tv-fast .lib-art { transition-duration: 0s; }
+.lib-art::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(228, 233, 240, .07);
+}
+/* Spread-only rings: a blurred drop shadow is expensive to rasterize in software. */
+.lib-card:focus .lib-art { box-shadow: var(--focus-ring); }
+.lib-art-live, .lib-art-episode { padding-bottom: 56.25%; }
+.lib-art-movie { background: linear-gradient(160deg, #1e2d3a, #111922); color: #7f9bb0; }
+.lib-art-series { background: linear-gradient(160deg, #2a2536, #15121c); color: #a495b8; }
+.lib-art img, .lib-monogram { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+/* No fade: animating each poster's opacity gave it a layer and rasterized it twice. */
+.lib-art img { object-fit: cover; visibility: hidden; }
+/* In full-screen AVPlay the shell is hidden over a transparent video plane.
+   A loaded poster must follow its parent, including one loaded during playback. */
+.lib-art img.is-loaded { visibility: inherit; }
+.lib-poster-bitmap { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lib-rail-body:has(> .lib-gl-rail) { position: relative; isolation: isolate; }
+.lib-gl-rail { position: absolute; left: 0; top: 0; pointer-events: none; }
+.lib-art.lib-gl-art { background: transparent; }
+/* Channel tiles (D7): a dark tile; the logo sits on a small rounded light plate in its centre so
+   dark logos stay legible without a wall of light slabs. The logo keeps full brightness (dimmed
+   logos read as disabled). A light logo on transparency, or one with its own opaque background (.no-plate), sits on the
+   dark tile directly. */
+.lib-art-live { background: var(--tile); color: var(--muted); }
+.lib-art-live.has-art { background: var(--logo-plate) 50% 50% / 56% 64% no-repeat, var(--tile); }
+.lib-art-live img { object-fit: contain; padding: calc(10.125% + .3rem) calc(22% + .5rem); }
+.lib-art-live.no-plate { background: var(--tile); }
+.lib-art-live.no-plate img { padding: 9% 18%; }
+/* Badges: one recipe for every label over artwork or a still — quality, NEW, episode code,
+   filler, the saved mark. A card shows at most two, one per top corner. */
+.lib-badge, .lib-flag, .lib-chip-tag, .lib-shape-code, .lib-saved {
+  padding: .1rem .4rem; border-radius: var(--r-small); background: var(--plate); color: var(--text);
+  font-size: var(--fs-badge); font-weight: var(--fw-badge); letter-spacing: .02em; line-height: var(--lh-title);
+}
+.lib-flag.is-new, .lib-chip-tag.is-new { background: var(--signal); color: var(--signal-ink); }
+.lib-badge { position: absolute; z-index: 1; top: .5rem; right: .5rem; }
+.lib-monogram {
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-h1); font-weight: var(--fw-h2); letter-spacing: .02em;
+}
+.lib-progress {
+  position: absolute; left: .6rem; bottom: .55rem; width: calc(100% - 1.2rem); height: .22rem; overflow: hidden;
+  border: 0; border-radius: var(--r-pill); background: rgba(8, 12, 18, .65); -webkit-appearance: none; appearance: none;
+}
+.lib-progress::-webkit-progress-bar { background: rgba(8, 12, 18, .65); }
+.lib-progress::-webkit-progress-value { background: var(--signal); }
+.lib-now-next {
+  position: absolute; right: 0; bottom: 0; left: 0; padding: .35rem .6rem;
+  color: var(--text); background: rgba(8, 12, 18, .9); text-align: start;
+  font-size: var(--fs-caption); line-height: 1.3; white-space: pre-line;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.lib-now-next:empty { display: none; }
+/* The channel playing in a window: a mint "Playing" tab on its tile (F14), a mint edge on list rows. */
+.lib-card.is-playing > .lib-art::before {
+  content: "Playing"; position: absolute; z-index: 2; top: .5rem; left: .5rem; padding: .1rem .45rem;
+  border-radius: var(--r-badge); background: var(--signal); color: var(--signal-ink);
+  font-size: var(--fs-badge); font-weight: var(--fw-badge); line-height: var(--lh-title);
+}
+.lib-guide-list .lib-card.is-playing > .lib-art::before, .dir-mosaic .lib-card.is-playing > .lib-art::before { content: none; }
+.lib-guide-list .lib-card.is-playing, .dir-mosaic .dir-channel.is-playing:not(:focus) { box-shadow: inset .3rem 0 0 var(--signal); }
+/* Live grid (V13): the logo plate sits high so the focused tile's one "Now ·" line has a band of
+   its own at the foot and never covers the logo. Name stays under the tile, as on every card. */
+.lib-grid-wide .lib-art-live.has-art { background: var(--logo-plate) 50% 28% / 50% 52% no-repeat, var(--tile); }
+.lib-grid-wide .lib-art-live img { padding: calc(7.5% + .3rem) calc(25% + .5rem) calc(19.5% + .3rem); }
+.lib-grid-wide .lib-art-live.is-light-logo { background: var(--tile); }
+.lib-grid-wide .lib-art-live.is-light-logo img { padding: 5% 20% 17%; }
+.lib-grid-wide .lib-now-next { padding: .3rem .7rem .45rem; background: none; -webkit-line-clamp: 1; font-size: var(--fs-meta); }
+.lib-card-more {
+  justify-content: center; align-items: flex-start; gap: .35rem; padding: 1.2rem; aspect-ratio: 2 / 3;
+  border: 1px dashed var(--line); background: var(--ink-2);
+}
+.lib-card-more:focus { border-style: solid; box-shadow: var(--focus-ring); }
+.lib-more-label { font-size: var(--fs-title); font-weight: var(--fw-title); }
+.lib-more-title { color: var(--muted); font-size: var(--fs-caption); }
+
+/* Sliding tracks move with compositor-only transforms inside a clipping parent;
+   overflow scrollers aren't composited on the TV and repaint every frame. */
+[data-scroll-mode="transform"] { position: relative; transition: transform .26s var(--ease); will-change: transform; }
+.tv-fast [data-scroll-mode="transform"] { transition-duration: .1s; }
+.tv-instant { transition: none !important; }
+.lib-shelf { margin: 0 0 var(--shelf-gap); }
+.lib-rail-body { overflow: hidden; margin: 0 calc(-1 * var(--edge)) 0 -1.2rem; }
+.lib-rail-body > .lib-notice { padding-left: 1.2rem; }
+.lib-track { display: flex; gap: var(--gap); padding: 1.05rem var(--edge) 1.3rem 1.2rem; }
+.lib-track > .lib-card-poster, .lib-track > .lib-card-more { flex: none; width: var(--poster-w); }
+.lib-track > .lib-card-wide { flex: none; width: var(--wide-w); }
+.lib-track:has(> .lib-card-wide) > .lib-card-more { width: var(--wide-w); aspect-ratio: 16 / 9; }
+.lib-notice { padding: .35rem 0 .7rem; }
+.lib-notice p { margin: .3rem 0; color: var(--muted); }
+.lib-notice button { margin-top: .5rem; }
+
+/* Home: a stage lit by the focused title, with shelves pinned beneath it. */
+.lib-mode-home { overflow: hidden !important; padding: 0 !important; }
+.lib-stage { position: absolute; z-index: 0; top: 0; right: 0; left: 0; height: 64vh; overflow: hidden; pointer-events: none; }
+.lib-stage-art { position: absolute; top: 0; right: 0; width: 74%; height: 100%; opacity: 0; transition: opacity .5s ease; }
+.lib-stage-art.is-on { opacity: 1; }
+.lib-stage-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.lib-stage-art.is-logo {
+  top: 3.2rem; right: var(--edge); width: 26%; height: auto; aspect-ratio: 16 / 9; overflow: hidden;
+  border-radius: var(--r-card); background: var(--logo-plate) 50% 50% / 56% 64% no-repeat, var(--tile);
+}
+.lib-stage-art.is-logo img { padding: calc(10.125% + .5rem) calc(22% + .8rem); object-fit: contain; }
+.lib-stage-scrim {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, var(--ink) 26%, rgba(8, 12, 18, .82) 42%, rgba(8, 12, 18, .25) 66%, rgba(8, 12, 18, 0) 84%),
+    linear-gradient(0deg, var(--ink) 2%, rgba(8, 12, 18, .6) 26%, rgba(8, 12, 18, 0) 55%);
+}
+/* Its own layer: retyping the title doesn't re-rasterize the gradient scrim beneath. */
+.lib-stage-copy { position: absolute; top: 2.4rem; left: var(--page-start); width: min(46%, 36rem); will-change: transform; }
+/* One eyebrow line: the daypart (daypart.js), then what the focused title is or why it is here. */
+.lib-stage-head {
+  margin: 0 0 .6rem; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  color: var(--steel); font-size: var(--fs-meta); font-weight: var(--fw-title);
+}
+.lib-stage-daypart { color: var(--muted); font-weight: var(--fw-meta); }
+.lib-stage-daypart + .lib-stage-kind::before { content: "·"; margin: 0 .55rem; color: var(--muted); font-weight: var(--fw-meta); }
+/* Titles and plots size to their text so an Arabic or Persian line starts on the same left
+   edge as the eyebrow and metadata; a wrapped right-to-left paragraph still aligns right. */
+.lib-stage-title {
+  width: fit-content; max-width: 100%; margin: 0; max-height: 1.1em; overflow: hidden;
+  font-size: var(--fs-display) !important; line-height: var(--lh-display); font-weight: var(--fw-display); letter-spacing: var(--ls-display);
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+}
+/* Display size holds one line; a longer title steps down to h1 and may take two. */
+.lib-stage-title.is-long {
+  max-height: 2.2em; font-size: var(--fs-h1) !important; line-height: var(--lh-h1); letter-spacing: var(--ls-h1); -webkit-line-clamp: 2;
+}
+.lib-stage-meta { display: flex; flex-wrap: wrap; gap: .35rem .55rem; margin: 1rem 0 0; color: var(--muted); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
+.lib-stage-meta:empty { display: none; }
+.lib-stage-meta > span + span::before { content: "·"; margin-right: .55rem; color: var(--muted); }
+/* A channel's programme: the LIVE badge (.ui-badge.is-live) leads the line and a thin bar shows how far it has run. */
+.lib-stage-meta > .lib-stage-live { align-self: center; }
+.lib-stage-meta > .lib-stage-live + span::before { content: none; }
+.lib-stage-airing { display: block; width: 16rem; height: .2rem; margin: .75rem 0 0; overflow: hidden; border-radius: var(--r-pill); background: rgba(228, 233, 240, .2); }
+.lib-stage-airing > span { display: block; height: 100%; background: var(--signal); transform-origin: 0 50%; }
+.lib-stage-actions { margin: .9rem 0 0; }
+/* On Home the stage already shows the focused channel's now and next, so its card keeps its logo. */
+.lib-mode-home .lib-now-next { display: none; }
+.lib-stage-plot {
+  width: fit-content; margin: .9rem 0 0; color: var(--text-2); font-size: var(--fs-body); line-height: var(--lh-body); max-width: min(100%, 34em); white-space: pre-line;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.lib-rating { color: var(--gold); font-weight: var(--fw-title); }
+.lib-rails { position: absolute; z-index: 1; top: 47vh; right: 0; bottom: 0; left: 0; overflow: hidden; }
+.lib-rails-column { padding: 0 0 50vh var(--page-start); }
+.lib-rails .lib-shelf { margin-bottom: .2rem; }
+.lib-rails .lib-section-head h2 { color: var(--text); }
+.lib-rail-slot:empty { display: none; }
+.lib-rail-status { padding-right: var(--edge); }
+
+/* Browse: categories beside a windowed grid. Each pane scrolls on its own. */
+.lib-mode-browse { overflow: hidden !important; padding: 0 !important; }
+.lib-browse { display: flex; height: 100vh; }
+.lib-categories { flex: none; width: 18rem; overflow: hidden; border-right: 1px solid rgba(42, 55, 71, .6); }
+.lib-categories-list { padding: var(--page-top) 1rem 50vh var(--page-start); }
+.lib-category {
+  display: block; width: 100%; margin: 0 0 .15rem; padding: .62rem .9rem; border: 0; border-radius: var(--r-row);
+  background: transparent; color: var(--muted); text-align: left; font-size: var(--fs-body); font-weight: var(--fw-meta);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  content-visibility: auto; contain-intrinsic-size: auto 2.4rem;
+}
+.lib-category[aria-pressed=true] { color: var(--signal); background: var(--signal-wash); }
+/* Movies and Series category names wrap to a second line rather than ending in "…" (V35). */
+.lib-type-movie .lib-category, .lib-type-series .lib-category {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; line-height: 1.25;
+  padding-block: .55rem;
+}
+.lib-category:focus { outline: none; background: var(--focus); color: var(--focus-ink); }
+.lib-browse-main { flex: 1; min-width: 0; overflow: hidden; }
+.lib-browse-scroll { padding: var(--page-top) var(--edge) 40vh 2rem; }
+.lib-browse-main .lib-page-head { margin-bottom: 1.2rem; }
+.lib-vgrid { position: relative; }
+.lib-vgrid-inner { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: var(--shelf-gap) var(--gap); }
+.lib-vgrid-inner > .lib-card { width: 100%; }
+/* The virtual grid measures one row. Reserve the progress line even before
+   the viewer starts a movie, so Back can keep the exact same scroll offset. */
+.lib-vgrid-inner > .lib-card-poster.no-meta::after {
+  content: ""; flex: none; font-size: var(--fs-meta); height: calc(1em * var(--lh-title)); margin-top: .12rem;
+}
+.lib-art > .lib-card-versions {
+  position: absolute; z-index: 1; bottom: .6rem; right: .4rem;
+  background: var(--plate); color: var(--text); padding: .1rem .4rem; border-radius: var(--r-small);
+  font-size: var(--fs-badge); font-weight: var(--fw-badge);
+}
+
+/* Collections (favorites, continue watching, feeds) use the same grid in the page. */
+.lib-type-favorites .lib-vgrid, .lib-type-continue .lib-vgrid, .lib-type-feed .lib-vgrid { margin-right: .4rem; }
+/* D4/V27: on the Favorites page every card is a favourite; the mark says nothing there. */
+.lib-type-favorites .lib-saved { display: none; }
+.lib-type-favorites .lib-saved ~ .lib-flags { left: auto; }
+/* Favorites by kind: Channels, Movies, Series, each under its own heading. */
+.lib-collection-group + .lib-collection-group { margin-top: var(--shelf-gap); }
+.lib-page-hint { order: 2; margin: 0 0 .3rem; color: var(--muted); font-size: var(--fs-meta); }
+
+/* Search */
+.lib-search input {
+  width: 34rem; max-width: 100%; min-height: 3.1rem; padding: .55rem 1.2rem .55rem 2.9rem;
+  border: 1px solid var(--line); border-radius: var(--r-pill); color: inherit; font: inherit; font-size: var(--fs-body);
+  background: var(--ink-2) no-repeat 1.05rem 50% / 1.15rem
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a6ba' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='m15 15 5.5 5.5'/%3E%3C/svg%3E");
+}
+.lib-search input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 .1rem var(--focus); }
+.lib-filters { margin-bottom: 1.6rem; }
+.lib-results .lib-shelf { margin-bottom: .6rem; }
+
+/* Search page (opus-search-2): the keypad column beside result rails that slide by
+   transform. Keys are plain buttons with the white-fill focus; no blur or shadow. */
+.lib-mode-search { overflow: hidden !important; padding: 0 !important; }
+.lib-search-page { display: flex; height: 100vh; }
+.lib-search-pad {
+  flex: none; width: 26rem; padding: var(--page-top) 1.4rem 0 var(--page-start); overflow: hidden;
+  border-right: 1px solid rgba(42, 55, 71, .6);
+}
+.lib-search-pad .lib-page-head { margin-bottom: 1.1rem; }
+.lib-search-direction { order: 2; color: var(--muted); font-size: var(--fs-caption); padding-bottom: .3rem; }
+.lib-search-pad .lib-search { flex-wrap: nowrap; margin-bottom: .9rem; }
+.lib-search-pad .lib-search input { flex: 1; width: auto; min-width: 0; }
+.lib-keys { display: grid; gap: .35rem; }
+.lib-keys-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .35rem; }
+.tv-library .lib-key {
+  min-width: 0; height: var(--control-h); padding: 0; border: 1px solid var(--line); border-radius: var(--r-row);
+  background: var(--ink-3); color: var(--text); font: inherit; font-size: 1.15rem; font-weight: var(--fw-title); line-height: 1;
+}
+.lib-keys-row:first-child .lib-key { color: var(--muted); font-size: var(--fs-caption); }
+.tv-library .lib-key.is-wide { grid-column: span 2; }
+.tv-library .lib-key[aria-pressed=true] { color: var(--signal); border-color: var(--signal); }
+.tv-library .lib-key-delete { background: var(--ink-3) no-repeat 50% 50% / 1.3rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a6ba' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5h11v14H9l-6-7z'/%3E%3Cpath d='m12.5 9.5 5 5m0-5-5 5'/%3E%3C/svg%3E"); }
+.tv-library .lib-key:focus { outline: none; background-color: var(--focus); color: var(--focus-ink); border-color: var(--focus); }
+.tv-library .lib-key-delete:focus { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23080c12' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5h11v14H9l-6-7z'/%3E%3Cpath d='m12.5 9.5 5 5m0-5-5 5'/%3E%3C/svg%3E"); }
+.lib-hints { display: grid; gap: .15rem; margin-top: 1rem; }
+.tv-library .lib-hint {
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem; width: 100%; min-height: 2.3rem;
+  padding: .35rem .8rem .35rem 2.3rem; border: 0; border-radius: var(--r-row); color: var(--text); text-align: left;
+  font: inherit; font-size: var(--fs-body); background: transparent no-repeat .75rem 50% / 1rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2393a6ba' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='m15 15 5.5 5.5'/%3E%3C/svg%3E");
+}
+.lib-hint-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-hint-kind { flex: none; color: var(--muted); font-size: var(--fs-caption); }
+.tv-library .lib-hint:focus { outline: none; background-color: var(--text); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23080c12' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6'/%3E%3Cpath d='m15 15 5.5 5.5'/%3E%3C/svg%3E"); color: var(--ink); }
+.tv-library .lib-hint:focus .lib-hint-kind { color: var(--ink-4); }
+/* Results: the filter chips stay on top; shelves slide under them in a clip, the focused one
+   at its top, and stop at the page edge like every other page (a card peeks past it). */
+.lib-search-main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.lib-search-main > .lib-filters { flex: none; margin: 0; padding: var(--page-top) var(--edge) var(--sp-3) var(--page-start); }
+.lib-search-clip { flex: 1; min-height: 0; overflow: hidden; }
+.lib-search-scroll { padding: 0 var(--edge) 40vh var(--page-start); }
+/* One centred message (the shared .ui-state, D8): what to do before typing, or that nothing
+   matched. It sits high enough in the results for recent searches to fit under it. */
+.lib-results > .lib-search-state { min-height: 0; padding: 12vh 0 0; }
+.lib-results > .lib-search-state h2 { overflow-wrap: anywhere; }
+.lib-results .lib-recent { max-width: 44rem; margin: var(--sp-6) auto 0; text-align: center; }
+.lib-recent h2 { margin: 0 0 var(--sp-3); color: var(--muted); font-size: var(--fs-meta); font-weight: var(--fw-label); }
+.lib-recent .lib-controls { justify-content: center; margin: 0; }
+/* A shelf still reading: its status line, then static card outlines that appear only past
+   300 ms (the brand loader's delayed fade), so a quick search never flashes them. */
+.lib-search-wait p { margin: .2rem 0; }
+.lib-search-wait .lib-search-note { color: var(--muted); }
+.lib-search-ghosts {
+  display: flex; gap: var(--gap); overflow: hidden; padding: .7rem var(--edge) 1.3rem 1.2rem;
+  animation: bl-in .24s .3s ease-out backwards;
+}
+.lib-ghost { flex: none; width: var(--poster-w); aspect-ratio: 2 / 3; border-radius: var(--r-card); background: var(--ink-2); border: 1px solid var(--ink-4); }
+.lib-ghost.is-wide { width: var(--wide-w); aspect-ratio: 16 / 9; }
+
+/* Detail: the title's backdrop fills the room; copy sits on a left scrim. */
+.lib-mode-detail { padding-top: 2.2rem; }
+.lib-backdrop {
+  position: fixed; z-index: 0; top: 0; right: 0; width: calc(100vw - var(--rail)); height: 100vh; pointer-events: none;
+}
+.lib-backdrop img { position: absolute; top: 0; right: 0; width: 76%; height: 82%; object-fit: cover; object-position: 50% 20%; }
+.lib-backdrop.is-poster img { width: 30%; height: auto; top: var(--page-top); right: var(--edge); border-radius: var(--r-card); aspect-ratio: 2 / 3; }
+.lib-backdrop.is-logo img {
+  top: var(--page-top); right: var(--edge); width: 24rem; height: auto; aspect-ratio: 16 / 9; padding: calc(10.125% + .5rem) calc(22% + .8rem);
+  object-fit: contain; border-radius: var(--r-card); background: var(--logo-plate) 50% 50% / 56% 64% no-repeat, var(--tile);
+}
+.lib-backdrop.is-logo::after { background: none; }
+/* A channel's logo plate scrolls with its page instead of pinning over the guide (V55). */
+.lib-backdrop.is-logo { position: absolute; height: auto; }
+/* No artwork at all: a quiet wash where the backdrop would be, not a flat void (V57). */
+.lib-backdrop.is-empty { background: radial-gradient(120% 90% at 85% 10%, var(--ink-4), var(--ink) 60%); }
+.lib-backdrop.is-empty::after { background: none; }
+.lib-backdrop::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, var(--ink) 22%, rgba(8, 12, 18, .86) 40%, rgba(8, 12, 18, .2) 72%, rgba(8, 12, 18, 0)),
+    linear-gradient(0deg, var(--ink) 18%, rgba(8, 12, 18, 0) 60%);
+}
+.lib-backdrop.is-poster::after { background: none; }
+.lib-mode-detail > :not(.lib-backdrop) { position: relative; z-index: 1; }
+.lib-mode-detail .lib-page-head { max-width: 58%; margin-bottom: var(--sp-4); }
+/* The title hugs the page's start edge in either script: its box is only as wide as
+   the words, so an Arabic title doesn't float mid-screen (dir=auto, V54/V92). */
+.lib-mode-detail .lib-page-head h1 { flex: 0 1 auto; text-align: start; }
+.lib-detail { display: block; max-width: 56%; }
+.lib-detail-art { display: none; }
+/* Details read like a store page (V50–V57): title, one metadata line with the copy's
+   badges, one row of actions at one height, the description, credits. */
+.lib-detail-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) .55rem; margin: 0 0 var(--sp-5);
+  color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.lib-detail-line { color: var(--text-2); }
+.lib-detail-meta > .lib-rating + .lib-detail-line::before { content: "·"; margin-right: .55rem; color: var(--muted); }
+.lib-detail-meta > .lib-detail-facts { margin-left: var(--sp-3); }
+.lib-actions { flex-wrap: wrap; gap: var(--sp-3); margin: 0 0 var(--sp-5); }
+.lib-mode-detail .lib-actions { width: max-content; max-width: calc(100vw - var(--rail) - var(--page-start) - var(--edge)); }
+.lib-actions > .lib-button { min-height: 2.75rem; }
+.lib-action { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); padding-inline: 1rem 1.25rem; }
+/* Toggles keep one width across both labels ("Favorite"/"Favorited"), so the row never shifts (V44). */
+.lib-action[data-lib-key="favorite"] { min-width: 9.6rem; }
+.lib-action[data-lib-key="watched"] { min-width: 11.2rem; }
+.lib-action .ui-icon.is-filled { fill: currentColor; }
+.lib-action[data-lib-key="rec-options"] .ui-icon { stroke-width: 3.6; }
+.lib-plot {
+  max-width: 38em; margin: 0 0 var(--sp-5); color: var(--text-2); font-size: var(--fs-body); line-height: var(--lh-body);
+  white-space: pre-line; text-align: start;
+  display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* A series keeps its description short so its episodes start high on the screen. */
+.lib-detail-series .lib-plot { -webkit-line-clamp: 3; }
+.lib-credits { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .45rem 1.2rem; margin: 0; font-size: var(--fs-body); }
+.lib-credits dt { color: var(--muted); }
+.lib-credits dd { margin: 0; color: var(--text-2); }
+.lib-credits-cast { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: start; }
+.lib-credits .lib-genre-chips { margin: 0; }
+.lib-detail-after { max-width: 56%; margin-top: var(--sp-6); }
+.lib-detail-extra { margin-top: var(--sp-5); max-width: 62rem; }
+.lib-detail-extra:empty { display: none; }
+.lib-detail-extra .lib-section-head { gap: var(--sp-4); margin-bottom: var(--sp-4); }
+.lib-season-label { color: var(--text-2); font-weight: var(--fw-label); }
+.lib-section-hint { margin-left: auto; color: var(--muted); font-size: var(--fs-meta); }
+.lib-episode-list, .lib-guide { display: grid; gap: .5rem; }
+.lib-episode-row, .lib-guide-row { display: flex; align-items: center; gap: .7rem; content-visibility: auto; contain-intrinsic-size: auto 4.2rem; }
+.lib-episode-play, .lib-guide-row {
+  position: relative; padding: .8rem 1.2rem; border: 1px solid transparent; border-radius: var(--r-card);
+  background: rgba(22, 32, 43, .72); text-align: start;
+}
+.lib-episode-play { display: block; flex: 1; min-width: 0; }
+.lib-episode-play strong { display: block; font-weight: var(--fw-title); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+/* V42: the next episode is marked by a leading mint bar at rest, not a ring that competes with focus. */
+.lib-episode-play.is-next { box-shadow: inset .25rem 0 0 var(--signal); }
+.tv-library .lib-episode-play.is-next:focus { box-shadow: none; }
+.lib-episode-play .lib-progress { left: 4rem; width: calc(100% - 5.2rem); bottom: .35rem; }
+.tv-library .lib-episode-play:focus, .tv-library .lib-guide-row:focus { outline: none; background: var(--focus); color: var(--focus-ink); }
+.tv-library .lib-guide-row:focus p { color: var(--ink-4); }
+.lib-episode-play:focus .lib-card-meta { color: var(--ink-4); }
+.lib-guide-row { justify-content: space-between; }
+/* At rest a state is a mark, not a ring (V42): the programme on now leads with the LIVE badge. */
+.lib-guide-row.is-on-air > div > .lib-card-meta::before {
+  content: "LIVE"; display: inline-block; margin-inline-end: .5rem; padding: 0 .4rem; border-radius: var(--r-badge);
+  background: var(--live); color: #fff; font-size: var(--fs-badge); font-weight: var(--fw-badge); letter-spacing: .04em;
+  line-height: var(--lh-title); vertical-align: .08em;
+}
+.lib-guide-row button, .lib-episode-row > .lib-button { flex-shrink: 0; }
+.lib-guide-row strong { display: block; }
+.lib-guide-row p { margin: .2rem 0 0; color: var(--muted); font-size: var(--fs-caption); }
+
+/* Choices: a single centred column, like a TV options sheet. */
+.lib-mode-choices { display: flex; justify-content: center; }
+.lib-choice-panel { width: min(34rem, 100%); padding-top: 2rem; }
+.lib-choice-list { display: grid; gap: .45rem; }
+.lib-choice-list .lib-choice { width: 100%; border-radius: var(--r-card); text-align: left; }
+.lib-choice[aria-pressed=true] { color: var(--signal); }
+.lib-choice-list .lib-choice[aria-pressed=true] { background: var(--ink-3) no-repeat right 1rem center / 1.1rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%2362d8b0' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+.tv-library .lib-choice-list .lib-choice[aria-pressed=true]:focus { background: var(--text) no-repeat right 1rem center / 1.1rem url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23080c12' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+
+/* Sports */
+.sports-section { margin: 1.5rem 0 2rem; }
+/* A match card (V67): LIVE badge + competition + time, then the two teams with crest monograms and scores. */
+.sports-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr)); gap: var(--card-gap); }
+.sports-row {
+  display: grid; grid-template-columns: 1fr auto; align-content: start; text-align: start; gap: .55rem .65rem; padding: 1rem 1.2rem;
+  border: 1px solid var(--line); border-radius: var(--r-card); background: var(--tile, var(--ink-3));
+}
+.sports-row:focus { outline: none; background: var(--focus); border-color: var(--focus); color: var(--focus-ink); }
+.sports-meta { grid-column: 1 / -1; color: var(--muted); font-size: var(--fs-meta); }
+.sports-meta > .ui-badge { margin-right: .6rem; vertical-align: .1em; }
+.sports-row:focus .sports-meta { color: var(--ink-4); }
+.sports-teams { grid-column: 1 / -1; display: grid; gap: .4rem; }
+.sports-team { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.sports-crest {
+  flex: none; display: grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%;
+  background: var(--ink-4); color: var(--text-2); font-size: var(--fs-badge); font-weight: var(--fw-badge); line-height: 1;
+}
+.sports-team-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: var(--fw-title); }
+.sports-goals { font-size: var(--fs-h2); font-weight: var(--fw-h2); font-variant-numeric: tabular-nums; }
+.sports-shortcuts { margin-bottom: 1rem; }
+.sports-shortcuts:empty { display: none; }
+.sports-shortcuts .lib-chip { max-width: 18rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sports-station {
+  grid-column: 1 / -1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  padding-top: .55rem; border-top: 1px solid var(--line); color: var(--text-2); font-size: var(--fs-meta);
+}
+.sports-play { font-weight: var(--fw-label); color: var(--signal); margin-right: .7rem; }
+.sports-row:focus .sports-station, .sports-row:focus .sports-play { color: var(--focus-ink); }
+.sports-refresh { margin-top: .4rem; }
+.sports-score { color: var(--signal); font-variant-numeric: tabular-nums; font-weight: var(--fw-title); }
+.sports-row:focus .sports-score { color: var(--signal-ink); }
+.sports-result { display: block; margin: .6rem 0 1.2rem; font-size: var(--fs-h1); line-height: var(--lh-h1); font-weight: var(--fw-h1); }
+.sports-line { margin: 0; max-width: 44rem; padding: .7rem .4rem; border-bottom: 1px solid var(--line); }
+
+@media (max-width: 900px) {
+  .tv-library { --poster-w: 8rem; --wide-w: 12rem; }
+  .lib-categories { width: 13rem; }
+}
+@media (max-width: 650px) {
+  .lib-page-head h1 { font-size: 2rem; }
+  .lib-detail, .lib-mode-detail .lib-page-head { max-width: none; }
+  .lib-search { flex-wrap: nowrap; }
+  .lib-search input { min-width: 0; }
+}
+
+/* Signed-in Live TV: what's on now, with the programme's elapsed share in on-air red. */
+.lib-card-now { margin: .12rem .15rem 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); }
+.lib-airing { position: absolute; left: 0; right: 0; bottom: 0; height: .2rem; background: rgba(8, 12, 18, .35); }
+.lib-airing > span { display: block; height: 100%; background: var(--signal); transform-origin: 0 50%; }
+
+/* Signed-in Live TV as a guide: number, logo, channel and programme, then what's next. */
+.lib-card-number { display: none; }
+.lib-guide-list .lib-vgrid-inner { gap: .5rem; }
+.lib-guide-list .lib-card {
+  display: grid; grid-template-columns: 3.4rem 5.6rem minmax(0, 1fr); grid-template-rows: 1fr 1fr;
+  column-gap: 1.3rem; align-items: center; padding: .45rem 1.2rem .45rem .6rem; border-radius: var(--r-card);
+  background: rgba(22, 32, 43, .55);
+}
+.lib-guide-list .lib-card:focus { transform: none; background: var(--focus); color: var(--focus-ink); }
+.lib-guide-list .lib-card:focus .lib-art { transform: none; box-shadow: none; }
+.lib-guide-list .lib-card-number {
+  display: block; grid-row: 1 / 3; grid-column: 1; color: var(--muted); font-size: var(--fs-title); font-weight: var(--fw-title);
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+.lib-guide-list .lib-art { grid-row: 1 / 3; grid-column: 2; border-radius: var(--r-small); }
+.lib-guide-list .lib-art img { padding: .35rem .6rem; }
+.lib-guide-list .lib-art-live.has-art, .dir-mosaic .lib-art-live.has-art { background: var(--logo-plate) 50% 50% / 100% 100% no-repeat, var(--tile); }
+.lib-guide-list .lib-badge { display: none; }
+.lib-guide-list .lib-card-title { grid-column: 3; grid-row: 1; align-self: end; margin: 0; color: var(--text); font-size: var(--fs-title); font-weight: var(--fw-title); }
+/* The Next column only exists on rows that have a next programme. */
+.lib-guide-list .lib-card.has-next { grid-template-columns: 3.4rem 5.6rem minmax(0, 1fr) minmax(0, 24rem); }
+.lib-guide-list .lib-card > .lib-card-meta { align-self: start; }
+/* With nothing under it, the channel name sits on the row's centre line. */
+.lib-guide-list .lib-card.no-meta .lib-card-title { grid-row: 1 / 3; align-self: center; }
+.lib-guide-list .lib-card > .lib-card-meta { grid-column: 3; margin: .1rem 0 0; }
+.lib-guide-list .lib-card-next { grid-column: 4 !important; grid-row: 1 / 3; margin: 0 !important; white-space: nowrap; }
+.lib-guide-list .lib-card:focus .lib-card-title, .lib-guide-list .lib-card:focus .lib-card-meta,
+.lib-guide-list .lib-card:focus .lib-card-number { color: var(--ink); }
+
+/* Loaded artwork replaces the monogram, including transparent logos. */
+.lib-art.has-art .lib-monogram { visibility: hidden; }
+
+/* Episode rows (V53): a number column, the still when the provider has one, then the
+   name, time and two lines of plot. The next episode says "Up next" in mint, no ring. */
+.lib-episode-play { display: flex !important; align-items: center; gap: var(--sp-4); padding: .6rem 1.2rem .6rem 0; }
+.lib-episode-number {
+  flex: none; width: 3rem; text-align: center; color: var(--muted);
+  font-size: var(--fs-h2); font-weight: var(--fw-h2); font-variant-numeric: tabular-nums;
+}
+.lib-episode-play:focus .lib-episode-number { color: var(--ink-4); }
+.lib-episode-still {
+  position: relative; flex: none; width: 10.5rem; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-small);
+  background: linear-gradient(160deg, var(--ink-4), var(--ink-2));
+}
+.lib-episode-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lib-episode-still .lib-progress { left: .4rem; width: calc(100% - .8rem); bottom: .35rem; }
+.lib-episode-text { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
+.lib-episode-text > .lib-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .6rem; }
+.lib-episode-next { color: var(--signal); font-weight: var(--fw-label); }
+.lib-episode-play:focus .lib-episode-next { color: var(--signal-ink); }
+.lib-episode-plot {
+  color: var(--muted); font-size: var(--fs-body); line-height: 1.4; text-align: start;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.lib-episode-play:focus .lib-episode-plot { color: var(--ink-4); }
+.lib-episode-row { contain-intrinsic-size: auto 6.6rem; }
+
+#library-root.lib-has-preview .lib-browse-main { margin-right: calc(var(--preview-width) + var(--edge)); }
+#library-root.lib-has-preview .lib-browse-scroll { padding-right: 1.5rem; padding-left: 1.5rem; }
+#library-root.lib-has-preview .lib-categories { width: 12rem; }
+#library-root.lib-has-preview .lib-guide-list .lib-card {
+  grid-template-columns: 2.4rem 4.6rem minmax(0, 1fr); column-gap: .65rem;
+}
+/* Beside the mini window a row has ~640 px: show the channel and what's on now in full
+   rather than truncating name, programme and Next at once. Next returns at full width. */
+#library-root.lib-has-preview .lib-guide-list .lib-card-next { display: none; }
+/* Guide rows already show the programme; the focus overlay would cover the small logo. */
+.lib-guide-list .lib-now-next { display: none; }
+.sports-row { content-visibility: auto; contain-intrinsic-size: auto 8.5rem; }
+.sports-row.is-live { contain-intrinsic-size: auto 10rem; }
+.lib-related { position: relative; z-index: 1; margin-top: 2.4rem; }
+.lib-guide-list .lib-card-next { align-self: center !important; }
+
+/* Home: the stage names the focused title, so posters drop their captions (kept
+   for screen readers); a shelf holds one shape. */
+.lib-mode-home .lib-card-poster .lib-card-title, .lib-mode-home .lib-card-poster > .lib-card-meta {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0;
+}
+/* A held key moves one transparent ring. Scaling each successive image makes
+   Chromium promote/repaint posters and rasterize their former track tiles. */
+@property --poster-focus-index { syntax: "<integer>"; inherits: false; initial-value: 0; }
+.tv-fast .has-poster-focus > .lib-card-poster:focus { z-index: auto; }
+.tv-fast .has-poster-focus > .lib-card-poster:focus .lib-art { transform: none; will-change: auto; box-shadow: none; }
+.tv-fast .has-poster-focus::after {
+  --poster-focus-index: inherit;
+  content: ""; position: absolute; align-self: flex-start; pointer-events: none; z-index: 3;
+  width: var(--poster-w); aspect-ratio: 2 / 3; border-radius: var(--r-card);
+  box-shadow: var(--focus-ring);
+  transform: translate3d(calc(var(--poster-focus-index) * (100% + var(--gap))), 0, 0);
+}
+.lib-card.lib-card-tall .lib-art { padding-bottom: 150%; }
+.lib-card.lib-card-tall .lib-art-live.has-art { background: var(--logo-plate) 50% 50% / 76% 26% no-repeat, var(--tile); }
+.lib-card.lib-card-tall .lib-art-live img { padding: calc(55.5% + .3rem) calc(12% + .5rem); }
+.lib-card.lib-card-flat .lib-art { padding-bottom: 56.25%; }
+.lib-card.lib-card-flat .lib-art img { object-position: 50% 22%; }
+.lib-card .lib-shape-code { position: absolute; z-index: 1; left: .5rem; top: .5rem; }
+.lib-stage-kind.is-reason { color: var(--steel); }
+.lib-episode-chips { position: absolute; left: .35rem; top: .35rem; display: flex; gap: .3rem; }
+.lib-chip-tag.is-filler { color: var(--catchup, #f2b33d); }
+
+.lib-stage-options { pointer-events: auto; }
+.lib-home-undo { top: 1.4rem; right: var(--edge); }
+.lib-discover-undo { right: var(--edge); bottom: 1rem; }
+/* Undo toasts sit where the change happened, in the toast card: opaque fill, hairline, no shadow. */
+.lib-home-undo, .lib-discover-undo {
+  position: absolute; z-index: 2; display: flex; align-items: center; padding: .3rem .4rem .3rem 1.2rem;
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--ink-3); font-weight: var(--fw-label);
+}
+.lib-home-undo button, .lib-discover-undo button { margin-left: .65rem; }
+.lib-feedback-options {
+  position: fixed; inset: 0 0 0 auto; margin: 0; width: min(40rem, 46vw); max-width: none; height: 100%; max-height: none;
+  padding: var(--page-top) var(--edge) 2rem 2rem; border: 0; border-left: 1px solid var(--line); border-radius: 0;
+  background: var(--ink-2); color: var(--text);
+}
+/* D8: the shared .9 scrim (a literal: Chrome 120's ::backdrop doesn't inherit :root tokens). */
+.lib-feedback-options::backdrop { background: rgba(8, 12, 18, .9); }
+.lib-feedback-options h2 { margin: 0 0 1.2rem; font-size: var(--fs-h2); }
+.lib-feedback-options button { display: block; width: 100%; min-height: 3.4rem; margin: 0 0 .6rem; padding: .7rem 1.2rem; border-radius: var(--r-card); text-align: start; }
+.lib-feedback-options button:focus { outline: none; background: var(--focus); color: var(--focus-ink); border-color: var(--focus); }
+
+/* Discover: section labels in the category column, rails in the main pane, genre text tiles. */
+.lib-category-label {
+  margin: 1.3rem 0 .35rem; padding: 0 .9rem; color: var(--steel); font-size: var(--fs-meta); font-weight: var(--fw-title);
+  letter-spacing: .02em;
+}
+.lib-discover { display: flex; flex-direction: column; gap: .4rem; }
+.lib-discover .lib-track { padding-left: 1.4rem; }   /* room for the focus ring; cards line up with the heading */
+.lib-discover .lib-section-head { padding-left: .2rem; }
+.lib-genre-tile {
+  display: flex; flex-direction: column; justify-content: flex-end; gap: .2rem;
+  flex: none; width: var(--wide-w); aspect-ratio: 16 / 9; padding: .9rem 1rem;
+  border: 1px solid rgba(159, 201, 230, .16); border-radius: var(--r-card); text-align: left;
+  background: var(--genre-bg, #121b26); color: var(--text);
+}
+.lib-genre-tile[data-tone="1"] { --genre-bg: #14202a; }
+.lib-genre-tile[data-tone="2"] { --genre-bg: #18211f; }
+.lib-genre-tile[data-tone="3"] { --genre-bg: #1d1a22; }
+.lib-genre-tile[data-tone="4"] { --genre-bg: #221d17; }
+.lib-genre-tile[data-tone="5"] { --genre-bg: #16222b; }
+.lib-genre-name { font-size: var(--fs-h2); font-weight: var(--fw-h2); line-height: 1.1; }
+.lib-genre-count { color: var(--muted); font-size: var(--fs-meta); }
+/* Text tiles are cards without art: the tile itself lifts and takes the ring. */
+.lib-genre-tile:focus { outline: none; box-shadow: var(--focus-ring); }
+/* The country and genre list uses the existing transform scroller. */
+.dir-count { float: right; margin-left: .5rem; font-variant-numeric: tabular-nums; }
+.dir-entry { display: flex; align-items: stretch; min-width: 0; }
+.dir-entry .dir-channel { flex: 1; min-width: 0; width: auto; }
+.dir-entry .dir-channel:focus .lib-art { transform: none; box-shadow: none; }
+.dir-channel .dir-until:empty, .dir-channel .lib-card-next:empty, .dir-channel .lib-card-now:empty { display: none; }
+.dir-picture { display: inline-block; border: 1px solid currentColor; border-radius: var(--r-badge); padding: .05rem .32rem;
+  vertical-align: middle; font-size: var(--fs-meta); font-weight: var(--fw-meta); line-height: 1.1; white-space: nowrap; }
+.lib-guide-list .dir-channel .lib-card-title { display: flex; align-items: center; gap: .6rem; }
+.dir-name { overflow: hidden; text-overflow: ellipsis; }
+.dir-picture { flex: none; }
+.dir-sources { align-self: center; margin-inline-start: .5rem; white-space: nowrap; }
+.dir-choice-help { margin: 0 0 .5rem; color: var(--muted); font-size: var(--fs-body); }
+.dir-facts { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem .45rem; grid-column: 1 / -1; grid-row: 3; }
+.dir-remote-hint, .dir-source-count { color: var(--muted); font-size: var(--fs-meta); }
+.dir-page-controls:not(:empty) { margin: 1rem 0; }
+/* On now: the programme is the title; logo and channel sit above it as meta, a progress line at
+   the foot. Next shows on the focused tile only. A text tile lifts whole with the card ring (V14, D1). */
+.dir-mosaic .lib-vgrid-inner { gap: .8rem; }
+.dir-mosaic .dir-entry { position: relative; }
+.dir-mosaic .dir-channel {
+  display: grid; grid-template-columns: 3.3rem minmax(0, 1fr); grid-template-rows: auto auto 1fr auto;
+  column-gap: .65rem; row-gap: .2rem; align-items: center; height: 10.6rem; overflow: hidden;
+  padding: .75rem .9rem 1rem; text-align: start; border-radius: var(--r-card); background: var(--ink-2);
+}
+.dir-mosaic .dir-channel:focus { transform: scale(var(--lift)); box-shadow: var(--focus-ring); }
+.dir-mosaic .lib-card-number { display: none; }
+.dir-mosaic .lib-art { grid-column: 1; grid-row: 1; width: 3.3rem; height: 1.85rem; padding: 0; }
+.dir-mosaic .lib-monogram { font-size: var(--fs-body); }
+.dir-mosaic .lib-art img { padding: .12rem; }
+.dir-mosaic .lib-card-title, .dir-mosaic .lib-card-meta, .dir-mosaic .dir-until {
+  margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.dir-mosaic .lib-card-title { grid-column: 2; grid-row: 1; color: var(--muted); font-size: var(--fs-meta); font-weight: var(--fw-meta); }
+.dir-mosaic .lib-card-now {
+  grid-column: 1 / -1; grid-row: 2; align-self: start; margin-top: .35rem; color: var(--text);
+  font-size: var(--fs-h2); font-weight: var(--fw-h2); line-height: var(--lh-title);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal;
+}
+.dir-mosaic .dir-until, .dir-mosaic .lib-card-next { grid-column: 1 / -1; color: var(--muted); font-size: var(--fs-meta); }
+.dir-mosaic .dir-until { grid-row: 4; align-self: end; }
+.dir-mosaic .lib-card-next { grid-row: 4; visibility: hidden; }
+.dir-mosaic .dir-channel:focus .lib-card-next { visibility: visible; }
+.dir-mosaic .dir-channel.has-next:focus .dir-until { visibility: hidden; }
+/* Nothing on: the channel name is the tile's title. */
+.dir-mosaic .dir-channel.is-empty .lib-card-title { grid-row: 2; grid-column: 1 / -1; align-self: start; margin-top: .35rem;
+  color: var(--text); font-size: var(--fs-title); font-weight: var(--fw-title); white-space: normal; }
+/* With the live preview open the column is 12rem: names stay on one line, counts step aside. */
+#library-root.lib-has-preview .dir-count, #library-root.lib-has-preview .dir-kicker { display: none; }
+
+/* Honest facts (opus-details-1). Solid = measured by a player or read from the file;
+   outlined = only the provider's label. Flat fills and borders: no shadows, no blur. */
+.lib-flags { position: absolute; z-index: 1; top: .5rem; right: .5rem; display: flex; gap: .3rem; }
+/* Saved to My Shows / My Movies: a flat corner tab over the artwork. It never changes the
+   card's box, and has no shadow or blur to rasterize. */
+.lib-saved {
+  position: absolute; z-index: 1; top: .5rem; left: .5rem; min-width: 1.7rem; padding: 0 .3rem;
+  color: var(--signal); font-size: 1.05rem; line-height: 1.35; text-align: center;
+}
+.lib-flags.is-episode .lib-flag { padding: .12rem .32rem; letter-spacing: 0; }
+/* Beside the mark, a flag keeps to the space on its right. */
+.lib-saved ~ .lib-flags { left: 2.6rem; justify-content: flex-end; }
+.lib-saved ~ .lib-flags .lib-flag { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lib-page-hint { order: 4; flex-basis: 100%; margin: -.3rem 0 0; color: var(--muted); font-size: var(--fs-caption); }
+
+.lib-rating-source { color: var(--muted); font-weight: var(--fw-meta); }
+
+.lib-detail-facts { display: inline-flex; align-items: center; }
+.lib-detail-facts:empty { display: none; }
+.lib-facts { display: flex; flex-wrap: wrap; gap: .4rem; }
+.lib-fact {
+  padding: .1rem .55rem; border: .1rem solid transparent; border-radius: var(--r-small);
+  background: var(--ink-4); color: var(--text); font-size: var(--fs-badge); font-weight: var(--fw-badge);
+  letter-spacing: .02em; line-height: var(--lh-title);
+}
+.lib-fact.is-claimed { background: transparent; border-color: var(--muted); color: var(--text-2); }
+
+.lib-genre-chips { gap: .45rem; }
+.lib-genre-chips .lib-chip {
+  min-height: 2.1rem; padding: .12rem .9rem; border-color: var(--line);
+  background: transparent; color: var(--text-2); font-weight: var(--fw-meta);
+}
+
+/* Versions: a panel over the right of Details, opaque, one layer. It is a child of
+   <body>, so its rules can't depend on .tv-library or the Details page. */
+.lib-sheet {
+  position: fixed; z-index: 70; top: 0; right: 0; bottom: 0; width: min(40rem, 46vw);
+  display: flex; flex-direction: column; padding: var(--page-top) var(--edge) 2rem 2rem;
+  background: var(--ink-2); border-left: 1px solid var(--line);
+}
+.lib-sheet h2 { margin: 0 0 1.2rem; font-size: var(--fs-h2); }
+.lib-sheet-clip { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.lib-sheet-list { position: relative; display: grid; gap: .6rem; padding: .3rem .2rem; }
+.lib-sheet h2 .lib-sheet-count { color: var(--muted); font-weight: var(--fw-meta); }
+/* A copy: its badges and words on one line, the provider's own name under them (the only
+   place it appears, D5); the copy Play uses has a mint check at the right (V56). */
+.lib-sheet-row {
+  position: relative; display: grid; gap: .3rem; width: 100%; padding: .8rem 3.4rem .8rem 1rem;
+  border: 1px solid var(--line); border-radius: var(--r-card); background: var(--ink-3); text-align: start;
+}
+.lib-sheet .lib-sheet-row:focus { outline: none; background: var(--focus); color: var(--focus-ink); border-color: var(--focus); }
+.lib-sheet-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.lib-sheet-time { color: var(--text-2); font-size: var(--fs-meta); }
+.lib-sheet-name { color: var(--muted); font-size: var(--fs-meta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: plaintext; }
+.lib-sheet-row:focus .lib-sheet-time, .lib-sheet-row:focus .lib-sheet-name { color: var(--ink-4); }
+.lib-sheet-row:focus .lib-fact { background: var(--ink-3); }
+.lib-sheet-row:focus .lib-fact.is-claimed { background: transparent; border-color: var(--ink-4); color: var(--ink); }
+.lib-sheet-row > .ui-icon {
+  position: absolute; top: 50%; right: 1.1rem; width: 1.4rem; height: 1.4rem; margin-top: -.7rem;
+  fill: none; stroke: var(--signal); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;
+}
+.lib-sheet-row:focus > .ui-icon { stroke: var(--signal-ink); }
+
+/* Home schedules use the same landscape footprint as the Discover genre tiles. */
+.home-text-tile {
+  flex: none; width: var(--wide-w); aspect-ratio: 16 / 9; overflow: hidden;
+  justify-content: center; gap: .35rem; padding: .85rem 1rem;
+  background: var(--ink-3); border: 1px solid var(--line); border-radius: var(--r-card);
+}
+.home-text-tile .home-tile-title {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: var(--fs-body); line-height: 1.25;
+}
+.home-text-tile:focus { box-shadow: var(--focus-ring); }
+.home-text-tile:focus > .lib-card-meta { color: var(--text-2); }
+
+
+/* perf: Archivo has no Arabic glyphs. Resolve the local Arabic face directly
+   when laying out the mode switch and Arabic keys on first entering Search. */
+.lib-keys [data-mode="arabic"], .lib-keys-grid[dir="rtl"] .lib-key {
+  font-family: "Geeza Pro", "Noto Sans Arabic", "SamsungOne Arabic", Arial, sans-serif;
+}

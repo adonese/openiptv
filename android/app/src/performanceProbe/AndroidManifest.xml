@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <application
+        android:name="android.app.Application"
+        android:label="OpenIPTV Performance Probe"
+        tools:replace="android:name,android:label">
+        <!-- No account, provider, playback, or main-app initialization in this synthetic probe. -->
+        <activity android:name=".MainActivity" tools:node="remove" />
+        <activity android:name=".account.AccountOnboardingActivity" tools:node="remove" />
+        <service android:name=".playback.PlaybackService" tools:node="remove" />
+        <provider android:name="androidx.startup.InitializationProvider" tools:node="remove" />
+        <provider android:name="androidx.core.content.FileProvider" tools:node="remove" />
+        <activity
+            android:name=".performance.PerformanceProbeActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

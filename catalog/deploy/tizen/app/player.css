@@ -1,0 +1,508 @@
+#player-root {
+  position: fixed;
+  z-index: 100;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  background: #000;
+  color: #fff;
+  outline: none;
+}
+
+#player-root[hidden], #player-root [hidden] { display: none !important; }
+#player-root[aria-busy=true] { display: grid; place-items: center; background: rgba(8, 12, 18, .82); }
+
+.tvp-surface, .tvp-video {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+.tvp-surface { z-index: 0; }
+.tvp-video { pointer-events: none; object-fit: contain; }
+
+/* AVPlay can composite under the entire web page. Keep the controls above
+   the picture and the browse layout intact for Back, with no opaque layer
+   between the screen and the native decoder. HTML5 video keeps its black mat. */
+:root.tv-full-video { background: transparent; color-scheme: normal; }
+:root.tv-full-video body, :root.tv-full-video #player-root { background: transparent; }
+:root.tv-full-video #shell { visibility: hidden; }
+
+/* Sits inside .tvp-surface's stacking context so it hides frame 0 during AVPlay seek
+   without covering the player panel, clock or menus. */
+.tvp-resume-cover {
+  position: absolute; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center;
+  padding-bottom: 14vh; background: #000; color: #fff; pointer-events: none;
+}
+#player-root:is([data-preview], [data-mini], [data-background]) .tvp-resume-cover { display: none; }
+
+/* One static gradient under the controls. Metadata and status share a line
+   so the title and transport stay below the lifted captions. */
+.tvp-panel {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 13vh 5vw 5.5vh;
+  background: linear-gradient(rgba(8, 12, 18, 0), rgba(8, 12, 18, .76) 33%, rgba(8, 12, 18, .96));
+}
+.tvp-meta, .tvp-held, .tvp-seeking {
+  display: flex; align-items: center; gap: .65rem; min-height: 1.4rem;
+}
+.tvp-meta { margin-bottom: .35rem; }
+.tvp-held, .tvp-seeking {
+  gap: .4rem; white-space: nowrap; color: var(--signal); font-weight: var(--fw-title);
+}
+.tvp-held::before {
+  content: ""; width: .2rem; height: .75rem; border-inline: .24rem solid currentColor;
+}
+.tvp-seeking::before {
+  content: ""; width: .7rem; height: .7rem; border: .14rem solid currentColor; border-radius: 50%;
+}
+.tvp-series {
+  margin: 0; max-width: 55vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--text-2); font-size: var(--fs-meta, 1rem); font-weight: var(--fw-title, 600);
+}
+.tvp-title {
+  margin: 0; max-width: 70vw; font-size: var(--fs-h1, 2.2rem); line-height: var(--lh-h1, 1.1); font-weight: var(--fw-h1, 700);
+  letter-spacing: var(--ls-h1, -.015em); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tvp-note { margin: .6rem 0 0; font-size: 1rem; color: var(--text-2, #c3cfdc); } /* quiet: gold is for ratings */
+.tvp-note:empty { display: none; }
+.tvp-line, .tvp-buttons { display: flex; align-items: center; margin-top: 1rem; }
+.tvp-bar { flex: 1; min-width: 0; position: relative; margin-right: 1rem; }
+/* Keep the centre of the native range thumb exactly on the rail, even at
+   either end. Focus grows the halo, never the range's travel or width. */
+.tvp-timeline {
+  display: block; position: relative; z-index: 2; width: calc(100% + 1.1rem);
+  height: 1.75rem; padding: 0; margin: 0 -.55rem; background: transparent;
+  -webkit-appearance: none; appearance: none;
+}
+.tvp-timeline::-webkit-slider-runnable-track { height: .34rem; background: transparent; }
+.tvp-timeline::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 1.1rem; height: 1.1rem; margin-top: -.38rem; border-radius: 50%;
+  background: var(--signal); border: 0;
+}
+.tvp-timeline:focus { outline: none; }
+.tvp-timeline:focus::-webkit-slider-thumb {
+  background: var(--focus); box-shadow: 0 0 0 .2rem var(--focus), 0 0 0 .52rem rgba(228, 233, 240, .32);
+}
+.tvp-rail {
+  position: absolute; left: 0; right: 0; top: 50%; margin-top: -.17rem; height: .34rem;
+  border-radius: var(--r-pill); background: rgba(228, 233, 240, .35); pointer-events: none;
+}
+.tvp-timeline[hidden] ~ .tvp-rail { display: none; }
+.tvp-timeline:focus ~ .tvp-rail { height: .46rem; margin-top: -.23rem; }
+.tvp-played { height: 100%; border-radius: inherit; background: var(--signal); transform-origin: left; transform: scaleX(0); }
+.tvp-marker { position: absolute; top: 50%; transform: translate(-50%, -50%); width: .17rem; height: .85rem; background: var(--text); }
+.tvp-time {
+  min-width: 7.25rem; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums;
+  color: var(--text); font-size: var(--fs-meta); font-weight: var(--fw-title);
+}
+.tvp-time[data-hours="true"] { min-width: 10.5rem; }
+.tvp-buttons { flex-wrap: wrap; gap: .65rem; }
+.tvp-buttons > .tvp-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding-inline: 1.05rem; white-space: nowrap;
+}
+.tvp-buttons > .tvp-button:first-child { min-width: 7.5rem; }
+.tvp-buttons > .tvp-button .ui-icon { width: 1.25em; height: 1.25em; }
+.tvp-resumed { margin-top: .5rem; }
+.tvp-button {
+  display: inline-block;
+  min-height: var(--control-h, 2.6rem);
+  padding: .45rem 1.2rem;
+  border: 1px solid rgba(228, 233, 240, .22);
+  border-radius: var(--r-pill, 99rem);
+  background: rgba(22, 32, 43, .7);
+  color: #fff;
+  font: inherit;
+  font-weight: var(--fw-label, 600);
+  cursor: pointer;
+  transition: transform var(--quick, .16s) var(--ease, ease);
+}
+.tvp-button[aria-pressed="true"] { border-color: var(--signal, #62d8b0); color: var(--signal, #62d8b0); }
+.tvp-button:focus { outline: none; background: var(--focus, #e4e9f0); color: var(--focus-ink, #080c12); border-color: var(--focus, #e4e9f0); }
+.tvp-button:disabled { opacity: .45; cursor: default; }
+.tvp-menu {
+  position: absolute;
+  z-index: 4;
+  top: calc(4vh + 3.3rem); /* under the clock pill (V72) */
+  right: 5vw;
+  width: 24em;
+  max-width: 80vw;
+  max-height: calc(92vh - 3.3rem);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 1.4em;
+  border: 1px solid var(--line, #2a3747);
+  border-radius: var(--r-panel, .84rem);
+  background: var(--panel, #0e141c);
+}
+.tvp-track-title { margin: 0 0 .6em; font-size: var(--fs-h2, 1.33rem); font-weight: var(--fw-h2, 650); }
+.tvp-track-heading { margin: .8em 0 .3em; font-size: 1em; color: var(--muted, #93a6ba); }
+.tvp-menu .tvp-button { display: block; margin: .35em 0; width: 100%; text-align: left; border-radius: var(--r-card, .7rem); }
+.tvp-quality, .tvp-source-quality {
+  display: inline-block; margin: 0; padding: .1rem .5rem; white-space: nowrap; border-radius: var(--r-small, .35rem);
+  background: rgba(228, 233, 240, .14); color: var(--text, #e4e9f0); line-height: var(--lh-title, 1.3);
+  font-size: var(--fs-badge, .83rem); font-weight: var(--fw-badge, 700); letter-spacing: .02em; font-variant-numeric: tabular-nums;
+}
+.tvp-source-quality { position: absolute; top: 4%; right: 4%; margin: 0; background: rgba(8, 12, 18, .88); }
+#player-root:is([data-mini], [data-background]) .tvp-source-quality { display: none; }
+
+.tvp-channel-entry {
+  position: absolute; z-index: 1; top: 5vh; right: 5vw;
+  padding: .3em .65em; border-radius: var(--r-card, .5rem);
+  background: var(--ink); color: var(--text); border-inline-start: .12em solid var(--signal);
+  font: inherit; font-size: 2.5rem; font-weight: var(--fw-h1, 700); font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* Clip every shell layer, including the opaque library scroller, to expose
+   the video plane under the same rectangle that the native player measures. */
+:root.tv-preview {
+  --preview-width: calc(100vw / 3);
+  --preview-height: 18.75vw;
+  --preview-top: 12vh;
+  --preview-bottom: calc(var(--preview-top) + var(--preview-height));
+  --preview-right: calc(100vw - var(--edge));
+  --preview-left: calc(var(--preview-right) - var(--preview-width));
+  background: transparent;
+  color-scheme: normal;
+}
+:root.tv-preview body { background: transparent; }
+:root.tv-preview #shell {
+  background: var(--ink);
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    var(--preview-left) var(--preview-top), var(--preview-left) var(--preview-bottom),
+    var(--preview-right) var(--preview-bottom), var(--preview-right) var(--preview-top),
+    var(--preview-left) var(--preview-top), 0 0);
+}
+#player-root[data-preview] {
+  inset: var(--preview-top) var(--edge) auto auto;
+  width: var(--preview-width); height: var(--preview-height);
+  overflow: visible; background: transparent;
+}
+.tvp-expand {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  padding: 0; border: 0; border-radius: 0; background: transparent; text-align: start;
+}
+
+/* Mini: a corner picture over any page or Settings. Fixed values, no custom properties:
+   moving the window to the other side restyles only #shell and the player root. */
+:root.tv-mini { background: transparent; color-scheme: normal; }
+:root.tv-mini body { background: transparent; }
+:root.tv-mini #shell {
+  background: var(--ink);
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    calc(80vw - 3rem) calc(100vh - 2rem - 11.25vw), calc(80vw - 3rem) calc(100vh - 2rem),
+    calc(100vw - 3rem) calc(100vh - 2rem), calc(100vw - 3rem) calc(100vh - 2rem - 11.25vw),
+    calc(80vw - 3rem) calc(100vh - 2rem - 11.25vw), 0 0);
+}
+:root.tv-mini.tv-mini-left #shell {
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
+    calc(5.6rem + 1.5rem) calc(100vh - 2rem - 11.25vw), calc(5.6rem + 1.5rem) calc(100vh - 2rem),
+    calc(20vw + 7.1rem) calc(100vh - 2rem), calc(20vw + 7.1rem) calc(100vh - 2rem - 11.25vw),
+    calc(5.6rem + 1.5rem) calc(100vh - 2rem - 11.25vw), 0 0);
+}
+#player-root[data-mini] {
+  inset: calc(100vh - 2rem - 11.25vw) auto auto calc(80vw - 3rem);
+  width: 20vw; height: 11.25vw;
+  overflow: visible; background: transparent;
+}
+#player-root[data-mini][data-side="left"] { left: calc(5.6rem + 1.5rem); }
+#player-root[data-mini] .tvp-preview-caption {
+  top: auto; bottom: 0; padding: 1.6rem .7rem .45rem; gap: 0 .6rem; font-size: var(--fs-badge, .83rem);
+  background: linear-gradient(transparent, rgba(8, 12, 18, .88));
+}
+#player-root[data-mini] .tvp-preview-caption strong { font-size: var(--fs-title, 1rem); }
+#player-root[data-mini] .tvp-expand:focus { outline: .2rem solid var(--text); outline-offset: .2rem; }
+.tvp-focus-hint { display: none; }
+#player-root:is([data-mini], [data-background]) .tvp-expand:focus .tvp-focus-hint { display: inline; }
+#player-root[data-mini] .tvp-expand:focus .tvp-preview-status { display: none; }
+
+/* Background: the decoder plays on under the opaque page; only the chip shows. */
+#player-root[data-background] {
+  inset: auto var(--edge) 2rem auto; width: auto; height: auto; max-width: 40vw;
+  overflow: visible; background: transparent;
+}
+#player-root[data-background][data-side="left"] { right: auto; left: calc(5.6rem + 1.5rem); }
+#player-root[data-background] .tvp-surface { visibility: hidden; }
+#player-root[data-background] .tvp-expand {
+  position: relative; display: block; width: auto; height: auto; padding: .5rem 1rem;
+  border: 1px solid var(--signal); border-radius: var(--r-pill, 99rem); background: var(--ink-2); color: var(--text);
+}
+#player-root[data-background] .tvp-expand:focus { background: var(--text); color: var(--ink); border-color: var(--text); }
+#player-root[data-background] .tvp-preview-caption {
+  position: static; display: flex; flex-wrap: nowrap; gap: .6rem; padding: 0; color: inherit; font-size: var(--fs-meta, 1rem); white-space: nowrap;
+}
+#player-root[data-background] .tvp-preview-caption::before {
+  content: ""; align-self: center; border-block: .3rem solid transparent; border-left: .5rem solid var(--signal);
+}
+#player-root[data-background] .tvp-preview-caption strong { order: 2; width: auto; font-size: 1em; }
+#player-root[data-background] .tvp-preview-status { order: 1; }
+#player-root[data-background] .tvp-focus-hint { order: 3; }
+.tvp-preview-caption {
+  position: absolute; top: 100%; left: 0; right: 0;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1rem;
+  padding-top: .85rem; color: var(--muted); font-size: var(--fs-meta, 1rem);
+}
+.tvp-preview-caption strong {
+  width: 100%; color: var(--text); font-size: var(--fs-h2, 1.33rem); font-weight: var(--fw-h2, 650);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.tvp-live-channel { display: flex; align-items: center; gap: .85rem; }
+.tvp-live-logo { width: 4.6rem; height: 2.7rem; padding: .3rem .5rem; border-radius: var(--r-badge, .25rem); background: #d5dde6; object-fit: contain; }
+.tvp-live-number { color: var(--signal); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.tvp-live-channel .tvp-title { font-size: 1.65rem; }
+.tvp-live-current { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem 1rem; align-items: baseline; max-width: 38rem; margin-top: .8rem; }
+.tvp-programme, .tvp-live-next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvp-programme { font-size: var(--fs-h2, 1.33rem); }
+.tvp-programme-time, .tvp-live-next { color: var(--muted); font-variant-numeric: tabular-nums; }
+.tvp-programme-progress { grid-column: 1 / -1; width: 100%; height: .18rem; border: 0; appearance: none; }
+.tvp-programme-progress::-webkit-progress-bar { background: var(--line); }
+.tvp-programme-progress::-webkit-progress-value { background: var(--signal); }
+.tvp-live-next { max-width: 38rem; margin: .45rem 0 0; }
+
+#browse-channel-entry { position: fixed; z-index: 105; }
+.tvp-live-pill {
+  padding: .1rem .45rem; border-radius: var(--r-small, .35rem); background: #ba2438; line-height: var(--lh-title, 1.3);
+  color: white; font-size: var(--fs-badge, .83rem); font-weight: var(--fw-badge, 750); letter-spacing: .05em;
+}
+.tvp-hint { margin: .8rem 0 0; color: var(--muted); }
+.tvp-clock, .tvp-up-next, .tvp-sleep, .tvp-skip, .tvp-strip, .tvp-strip-guide {
+  position: absolute; z-index: 2; background: #111a25; color: white; border-radius: var(--r-card, .7rem);
+}
+.tvp-clock {
+  top: 4vh; right: 5vw; padding: .4rem .8rem; background: var(--plate); font-size: var(--fs-meta);
+  font-weight: var(--fw-title); font-variant-numeric: tabular-nums;
+}
+.tvp-strip {
+  inset: 4vh auto auto 3vw; box-sizing: border-box; width: 32vw; padding: 1rem;
+  border: 1px solid var(--line); font-size: var(--fs-body, 1rem);
+}
+.tvp-strip-row {
+  width: 100%; min-height: 0; display: block; text-align: start; padding: .2rem .8rem;
+  margin: .15rem 0; border-radius: var(--r-card, .5rem); border-inline-start: .25rem solid transparent;
+}
+.tvp-strip-row strong, .tvp-strip-row span {
+  display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tvp-strip-row span { min-height: 1lh; opacity: .83; }
+.tvp-strip-row[aria-current=true] { border-inline-start-color: var(--signal); }
+.tvp-strip-guide { top: 0; left: 102%; width: 27vw; padding: 1rem; }
+.tvp-strip .tvp-button:not(.tvp-strip-row) { min-height: 2rem; padding: .25rem .8rem; }
+/* Up Next (critic C16): the shared panel look, a quiet kicker, the episode line, buttons of one width. */
+.tvp-up-next {
+  top: 11vh; right: 5vw; width: 26rem; max-width: 34vw; box-sizing: border-box; padding: 1.2rem 1.4rem 1.3rem;
+  border: 1px solid var(--line, #2a3747); border-radius: var(--r-panel, 20px); background: var(--panel, #0e141c);
+}
+.tvp-up-next-kicker { display: block; color: var(--muted, #93a6ba); font-size: var(--fs-meta, 1rem); }
+.tvp-up-next strong { display: block; margin: .2rem 0 .8rem; font-weight: var(--fw-title, 600); line-height: var(--lh-title, 1.3); }
+.tvp-up-next > .tvp-button { display: flex; justify-content: center; width: 100%; margin: .5rem 0 0; }
+.tvp-sleep { top: 4vh; left: 5vw; z-index: 2; }
+.tvp-skip { right: 5vw; bottom: 12vh; }
+.tvp-panel:not([hidden]) ~ .tvp-skip { bottom: 34vh; }
+.tvp-number-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; }
+.tvp-number-pad .tvp-button { margin: 0; text-align: center; }
+#browse-number-pad { position: fixed; z-index: 106; color: white; }
+.tvp-number-readout { display: block; color: var(--signal); font-size: 1.5rem; }
+
+.tvp-panel[data-with-strip] { left: 36vw; padding-inline: 2vw; }
+.tvp-live-empty, .tvp-hint { color: var(--muted); }
+
+.tvp-captions { position:absolute; inset:0; pointer-events:none; z-index:3; }
+#player-root:has(.tvp-panel > :is(.tvp-resumed, .tvp-rate):not([hidden])) .tvs { --tvs-lift: calc(var(--tvs-unit) * -370); }
+#player-root:is([data-preview], [data-mini], [data-background]) .tvp-captions { display:none; }
+.tvp-debug { margin: .5rem 0 0; font-size:.85em; font-variant-numeric: tabular-nums; }
+.tvp-tabs { display:flex; gap:.35rem; }
+.tvp-menu:has(.tvp-tabs) { width:32em; }
+.tvp-tabs .tvp-button { width:auto; padding:.45em .6em; text-align:center; }
+.tvp-hint.tvp-tabs-hint { margin:.4em 0 .2em; font-size:var(--fs-meta, 1rem); }
+.tvp-tabs [aria-pressed=true], .tvp-sheet-content [aria-pressed=true] { border-color:var(--signal); }
+/* Audio & subtitles rows: the playing track or the chosen option carries a drawn check (mint at rest,
+   ink on the white focus fill), so "selected" still reads while the row has focus. */
+.tvp-sheet-content .tvp-button { position:relative; padding-inline-start:2.4em; }
+.tvp-sheet-content .tvp-button[aria-pressed=true] { background:var(--signal-wash, rgba(98, 216, 176, .08)); }
+.tvp-sheet-content .tvp-button[aria-pressed=true]:focus { background:var(--focus, #e4e9f0); }
+.tvp-sheet-content .tvp-button[aria-pressed=true]::before {
+  content:""; position:absolute; left:1.05em; top:50%; width:.3em; height:.6em; margin-top:-.42em;
+  border:solid currentColor; border-width:0 .14em .14em 0; transform:rotate(45deg);
+}
+.tvp-sheet-note { margin:.5em 0; color:var(--text-2, #c3cfdc); line-height:var(--lh-body, 1.4); }
+.tvp-row-sub { display:block; margin-top:.15em; font-size:var(--fs-meta, 1rem); font-weight:var(--fw-body, 450); opacity:.75; }
+/* An open sheet covers the right of the picture: subtitles move into the free left part, so a
+   Style or Timing change (or a translation arriving) can be seen while choosing. */
+#player-root:has(> .tvp-menu:not([hidden])) .tvs-region { right:calc(5vw + 33rem); left:4vw; }
+#player-root:has(> .tvp-menu:not([hidden])) :is(.tvp-panel, .tvp-skip, .tvp-up-next) { visibility: hidden; }
+#player-root:has(> .tvp-menu:not([hidden])) .tvs.is-lifted .tvs-bottom { transform: none; }
+.tvp-strip-list { outline:none; }
+.tvp-strip-list:focus .tvp-strip-row[aria-selected=true] { background: var(--focus, #e4e9f0); color: var(--focus-ink, #080c12); box-shadow: none; }
+.tvp-strip-row:focus { transform:none; transition:none; }
+
+.tvp-delay { position: absolute; top: 4vh; left: 4vw; pointer-events: none; padding: .2rem .55rem; background: #20323d; border-radius: var(--r-badge, .25rem); font-variant-numeric: tabular-nums; }
+.tvp-match {
+  position: absolute; top: 4vh; left: 4vw; max-width: 32rem; padding: .45rem .8rem;
+  background: #101a23; color: #fff; border-radius: var(--r-card, .5rem); font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.tvp-match > * { display: block; }
+.tvp-match > :empty { display: none; }
+.tvp-match small { color: #f2c4ad; }
+
+/* Paused live TV: a compact solid card over the frozen picture. The TV rasterizes in software:
+   a full-width gradient here cost ~120 ms of raster and a 60 ms commit wait per show (QN85D). */
+.tvp-paused {
+  position: absolute; z-index: 2; left: 5vw; bottom: 8vh; box-sizing: border-box; max-width: 46rem;
+  padding: 1.5rem 2rem 1.7rem; border: 1px solid var(--line, #2a3747); border-radius: var(--r-panel, .84rem);
+  background: rgba(10, 15, 22, .94);
+}
+.tvp-paused-context {
+  max-width: 42rem; margin: 0 0 .5rem; color: var(--steel, #9fc9e6); font-size: var(--fs-meta, 1rem); font-weight: var(--fw-title, 600);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tvp-paused-title {
+  display: flex; align-items: center; gap: .8rem; margin: 0;
+  font-size: var(--fs-display, 3.4rem); line-height: 1; font-weight: var(--fw-display, 700); letter-spacing: var(--ls-display, -.02em);
+}
+.tvp-paused-title::before { content: ""; box-sizing: border-box; width: .62em; height: .72em; border-inline: .2em solid currentColor; }
+.tvp-paused-offset { margin: .7rem 0 0; color: var(--text-2, #c3cfdc); font-size: var(--fs-h2, 1.33rem); font-weight: var(--fw-h2, 650); font-variant-numeric: tabular-nums; }
+.tvp-paused-note { max-width: 42rem; margin: .45rem 0 0; color: var(--muted, #93a6ba); font-size: var(--fs-body, 1rem); }
+.tvp-paused .tvp-buttons { margin-top: 1.5rem; }
+.tvp-live-delay { z-index: 1; }
+#player-root:is([data-preview], [data-mini], [data-background]) .tvp-paused,
+#player-root:is([data-preview], [data-mini], [data-background]) .tvp-live-delay { display: none; }
+
+/* Subtitle timing strip: top centre, no focus, flat fills (no blur on the software raster).
+   Left on the remote is always Earlier, whatever the language of the lines. */
+.tvp-sync {
+  position: absolute; z-index: 2; top: 5vh; left: 50%; transform: translateX(-50%); direction: ltr;
+  min-width: 28em; max-width: 70vw; padding: .7em 1.3em; box-sizing: border-box; text-align: center;
+  background: rgba(0, 0, 0, .78); border-radius: var(--r-panel, .84rem); color: #fff; transition: opacity .3s;
+}
+.tvp-sync.is-resting { opacity: .6; }
+.tvp-sync p { margin: .15em 0; }
+.tvp-sync-title { font-size: var(--fs-meta, 1rem); color: rgba(255, 255, 255, .7); }
+.tvp-sync-row { display: flex; align-items: center; justify-content: center; gap: 1.2em; margin: .2em 0; }
+.tvp-sync-side { padding: .25em .7em; border-radius: var(--r-pill, 99rem); background: rgba(255, 255, 255, .1); }
+.tvp-sync-value { min-width: 5em; font-size: 1.6em; font-variant-numeric: tabular-nums; }
+.tvp-sync-caption, .tvp-sync-hint { font-size: var(--fs-meta, 1rem); color: rgba(255, 255, 255, .72); }
+.tvp-sync-next { font-size: var(--fs-meta, 1rem); unicode-bidi: plaintext; }
+.tvp-sync-status { color: var(--muted, #93a6ba); }
+.tvp-next-subs { display: block; margin: .2em 0 .4em; color: var(--muted, #93a6ba); }
+
+/* Rating a title from the paused screen or its end (rating-prompt.js): one quiet line under the
+   buttons, smaller than them, flat fills. Down reaches it; Up returns to the buttons. */
+.tvp-rate { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .9rem; }
+.tvp-rate-label { margin-inline-end: .35rem; color: var(--muted, #93a6ba); font-size: var(--fs-meta, 1rem); font-weight: var(--fw-title, 600); }
+.tvp-rate .tvp-button { min-height: 2.25rem; padding: .3rem 1rem; }
+/* The check is drawn, not a font glyph, so it looks the same whatever fonts the TV has. */
+.tvp-rate .tvp-button[aria-pressed="true"]::before {
+  content: ""; display: inline-block; width: .3em; height: .6em; margin: 0 .55em .2em .05em; vertical-align: middle;
+  border: solid currentColor; border-width: 0 .14em .14em 0; transform: rotate(45deg);
+}
+.tvp-rate-status { margin-inline-start: .5rem; color: var(--muted, #93a6ba); font-size: var(--fs-meta, 1rem); }
+.tvp-rate-status:empty { display: none; }
+.tvp-up-next .tvp-rate { margin-top: .7rem; }
+.tvp-up-next .tvp-rate-label { flex-basis: 100%; }
+.tvp-up-next .tvp-rate .tvp-button { display: inline-block; margin: 0; }
+
+/* A translation's progress outside the sheet (player.js subStatus): one quiet chip at the top
+   left that outlives the controls; text changes only when the count does. No shadow, no blur. */
+.tvp-sub-status {
+  position: absolute; top: 4vh; left: 5vw; z-index: 3; margin: 0; max-width: 46vw; pointer-events: none;
+  padding: .45rem 1rem; border: 1px solid var(--line, #2a3747); border-radius: var(--r-panel, .84rem);
+  background: var(--panel, #0e141c); color: var(--text, #e4e9f0);
+  font-size: var(--fs-meta, 1rem); font-weight: var(--fw-meta, 500); line-height: var(--lh-title, 1.3); font-variant-numeric: tabular-nums;
+}
+.tvp-sub-status.is-ready { border-color: var(--signal, #62d8b0); }
+.tvp-sub-status.is-error { border-color: var(--danger, #d93a3a); }
+#player-root:is([data-preview], [data-mini], [data-background]) .tvp-sub-status { display: none; }
+#player-root:has(> .tvp-delay) .tvp-sub-status { top: calc(4vh + 2.6rem); }
+
+/* The hollow mark stays at the point we left. The preview takes the
+   heading's space and stays within the rail at either end of a title. */
+.tvp-ghost {
+  position: absolute; top: 50%; transform: translate(-50%, -50%); pointer-events: none;
+  width: .85rem; height: .85rem; border: .15rem solid var(--text); border-radius: 50%; background: var(--ink);
+}
+.tvp-panel:has(.tvp-scrub-text:not([hidden])) :is(.tvp-heading, .tvp-note) { visibility: hidden; }
+.tvp-scrub-text {
+  --half: 6.75rem;
+  position: absolute; bottom: calc(100% + .45rem); transform: translateX(-50%);
+  width: calc(2 * var(--half)); left: clamp(var(--half), var(--at), 100% - var(--half));
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .35rem .75rem;
+  padding: .55rem .8rem; background: var(--ink-2); border: 1px solid var(--muted);
+  border-radius: var(--r-card); white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums;
+}
+.tvp-destination { font-size: var(--fs-h2); font-weight: var(--fw-h2); }
+.tvp-delta { font-weight: var(--fw-title); color: var(--signal); }
+.tvp-excerpt { flex-basis: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }
+.tvp-excerpt:empty { display: none; }
+.tvp-scrub-text:has(.tvp-excerpt:not(:empty)) { --half: 14rem; }
+.tvp-seek-hint {
+  margin-left: auto; display: none; align-items: center; gap: .95rem; color: var(--text-2);
+}
+.tvp-panel:has(.tvp-timeline:focus) .tvp-seek-hint { display: flex; }
+.tvp-panel:has(.tvp-scrub-text[hidden]) .tvp-seek-hint > :not(:first-child),
+.tvp-panel:has(.tvp-scrub-text:not([hidden])) .tvp-seek-hint > :first-child { display: none; }
+.tvp-seek-hint .tvp-key { border-color: var(--muted); }
+
+/* Errors (D8): the player's panel (.tvp-menu = the shared panel look), centred like .ui-panel, with
+   the shared alert icon, one sentence and pill actions in a row; the controls and clock step away. */
+.tvp-menu.tvp-error {
+  top: 50%; left: 50%; right: auto; transform: translate(-50%, -50%);
+  width: min(36rem, 90vw); max-height: 80vh; padding: 2rem 2.2rem 2.2rem;
+}
+.tvp-error .tvp-track-title { display: flex; align-items: center; gap: .6rem; }
+.tvp-error-icon { width: 1.4em; height: 1.4em; color: var(--danger, #ff9b94); }
+.tvp-error-title { margin: 0 0 .6rem; color: var(--muted, #93a6ba); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvp-error-reason { margin: 0 0 1.2rem; color: var(--text-2, #c3cfdc); line-height: var(--lh-body, 1.5); }
+.tvp-error-hint { margin: -.4rem 0 1.4rem; color: var(--muted, #93a6ba); font-variant-numeric: tabular-nums; }
+.tvp-error .tvp-button { display: inline-flex; width: auto; margin: 0 .6rem .6rem 0; border-radius: var(--r-pill, 99rem); }
+/* The live keys legend: quiet caption text with small key caps (first three tunes only). */
+.tvp-hint { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-size: var(--fs-meta, 1rem); }
+.tvp-hint-item { display: inline-flex; align-items: center; gap: .45rem; }
+.tvp-key {
+  padding: .05rem .45rem; border: 1px solid var(--line, #2a3747); border-radius: var(--r-badge, 6px);
+  color: var(--text, #e4e9f0); font: inherit; font-weight: var(--fw-label, 600); white-space: nowrap;
+}
+
+/* A stall with the controls down gets one quiet centred chip. */
+.tvp-stall {
+  position: absolute; top: 50%; left: 50%; z-index: 1; transform: translate(-50%, -50%); margin: 0; pointer-events: none;
+  display: inline-flex; align-items: center; gap: .6rem;
+  padding: .4rem 1.2rem; border-radius: var(--r-pill, 99rem); background: var(--plate, rgba(8, 12, 18, .85));
+  color: var(--text, #e4e9f0); font-size: var(--fs-h2, 1.33rem); font-weight: var(--fw-h2, 650);
+}
+.tvp-stall::before {
+  content: ""; flex: none; width: .95rem; height: .95rem; box-sizing: border-box;
+  border: .15rem solid var(--signal, #62d8b0); border-radius: 50%;
+}
+#player-root:is([data-preview], [data-mini], [data-background]) .tvp-stall { display: none; }
+/* Episodes panel (flow F19): a quiet tag after the name; mint marks the playing one at rest. */
+.tvp-episode-tag { margin-inline-start: .7rem; color: var(--muted, #93a6ba); font-size: var(--fs-badge, .83rem); font-weight: var(--fw-badge, 700); }
+.tvp-episode-tag.is-now { color: var(--signal, #62d8b0); }
+.tvp-button:focus .tvp-episode-tag { color: var(--focus-ink, #080c12); }
+
+/* The directory window says what's on under the picture: now, its times and progress, then next (V18).
+   Not in the corner window or beside the Guide, whose header already names the programme. */
+.tvp-window-now {
+  display: flex; flex-direction: column; gap: .35rem; width: 100%;
+  margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--line, #2a3747);
+}
+.tvp-preview-caption .tvp-window-title {
+  color: var(--text, #e4e9f0); font-size: var(--fs-h2, 1.33rem); font-weight: var(--fw-h2, 650); line-height: 1.25;
+  white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.tvp-window-times, .tvp-window-next { color: var(--muted, #93a6ba); font-size: var(--fs-meta, 1rem); }
+.tvp-window-next { margin-top: .4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tvp-window-bar { display: block; height: .25rem; overflow: hidden; border-radius: var(--r-badge, .25rem); background: rgba(228, 233, 240, .14); }
+.tvp-window-bar > span { display: block; height: 100%; background: var(--signal, #62d8b0); transform-origin: 0 50%; }
+#player-root:is([data-mini], [data-background]) .tvp-window-now, :root.tv-preview:has(.gg-preview) .tvp-window-now,
+:root.tv-preview:has(.gg-preview) .tvp-details-hint { display: none; }

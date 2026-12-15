@@ -1,0 +1,11 @@
+[
+  {"name":"Slow Horses at 47 of 48 minutes", "position_ms":2820000, "duration_ms":2880000, "finished":true},
+  {"name":"exactly 92 percent", "position_ms":2760000, "duration_ms":3000000, "finished":true},
+  {"name":"one millisecond below 92 percent", "position_ms":2759999, "duration_ms":3000000, "finished":false},
+  {"name":"two minutes remaining", "position_ms":1080000, "duration_ms":1200000, "finished":true},
+  {"name":"just outside the two-minute tail", "position_ms":1079999, "duration_ms":1200000, "finished":false},
+  {"name":"short clip just started", "position_ms":1000, "duration_ms":60000, "finished":false},
+  {"name":"short clip reached 92 percent", "position_ms":55200, "duration_ms":60000, "finished":true},
+  {"name":"unknown duration", "position_ms":300000, "duration_ms":0, "finished":false},
+  {"name":"unplayed", "position_ms":0, "duration_ms":120000, "finished":false}
+]

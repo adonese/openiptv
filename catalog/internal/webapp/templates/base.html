@@ -1,0 +1,59 @@
+{{define "base"}}<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#080c12">
+  <meta name="description" content="{{.Description}}">
+  <meta property="og:title" content="OpenIPTV">
+  <meta property="og:description" content="Everything you watch. Nothing in the way.">
+  <meta property="og:image" content="{{.OGImage}}">
+  <title>{{.Title}} · OpenIPTV</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23080c12%22/><circle cx=%2230%22 cy=%2234%22 r=%2217%22 fill=%22none%22 stroke=%22%2362d8b0%22 stroke-width=%225.5%22/><circle cx=%2242%22 cy=%2219%22 r=%228%22 fill=%22%23080c12%22/><circle cx=%2242%22 cy=%2219%22 r=%225.5%22 fill=%22%23d93a3a%22/></svg>">
+  <link rel="preload" href="{{asset "archivo-latin.woff2"}}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{asset "app.css"}}">
+  {{if not (or .Player .Device)}}<script defer src="{{asset "htmx-2.0.10.min.js"}}"></script>{{end}}
+  <script defer src="{{asset "app.js"}}"></script>
+  {{if not (or .Player .Device)}}
+  <script defer src="{{asset "browse.js"}}"></script>
+  <script defer src="{{asset "feed-activity.js"}}"></script>
+  {{end}}
+  {{if .SamsungTV}}<script defer src="{{asset "remote.js"}}"></script>{{end}}
+  {{if .Device}}<script defer src="{{asset "device-signin.js"}}"></script>{{end}}
+</head>
+<body hx-boost="{{if or .Player .Device}}false{{else}}true{{end}}" hx-target="#content" hx-swap="innerHTML" hx-history="false" hx-indicator="#loading-bar">
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="OpenIPTV home"><svg class="brand-mark" viewBox="-12 -12 124 124" width="24" height="24" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="44" fill="none" stroke="#62d8b0" stroke-width="12"/><circle cx="69" cy="7" r="15.5" fill="#080c12"/><circle cx="69" cy="7" r="10.5" fill="#d93a3a"/></svg><span>OpenIPTV</span></a>
+    {{if and (not .Device) .Viewer.Name}}
+    <nav class="primary-nav" aria-label="Primary">
+      {{range .Nav}}<a href="{{.Href}}"{{if not .Tab}} class="nav-extra"{{end}}{{if .Active}} aria-current="page"{{end}}><span class="nav-glyph">{{template "icon" .Icon}}</span><span>{{.Label}}</span></a>{{end}}
+      <button type="button" class="nav-more" popovertarget="more-menu" aria-label="More sections"><span class="nav-glyph">{{template "icon" "more"}}</span><span>More</span></button>
+      <div class="more-menu" id="more-menu" popover>
+        <p class="more-title">More</p>
+        {{range .Nav}}{{if not .Tab}}<a href="{{.Href}}"{{if .Active}} aria-current="page"{{end}}>{{template "icon" .Icon}}<span>{{.Label}}</span></a>{{end}}{{end}}
+        <a href="/settings"{{if eq .Active "settings"}} aria-current="page"{{end}}>{{template "icon" "settings"}}<span>Settings</span></a>
+      </div>
+    </nav>
+    <form class="quick-search" action="/search" method="get" role="search">
+      <label class="sr-only" for="global-q">Search</label>
+      <input id="global-q" name="q" type="search" value="{{.Query}}" dir="auto" placeholder="Search" autocomplete="off" maxlength="160" enterkeyhint="search">
+      <kbd aria-hidden="true">/</kbd>
+      {{if and (not .Player) (or .Demo (not .PreviewLabel))}}<div id="quick-options" role="listbox" aria-label="Suggested titles" hidden></div>{{end}}
+    </form>
+    {{end}}
+    {{if not .Device}}
+    <div class="account">
+      {{if .Viewer.Name}}<a class="compact-search" href="/search" aria-label="Search"{{if eq .Active "search"}} aria-current="page"{{end}}>{{template "icon" "search"}}</a>
+      <a href="/settings" class="avatar" aria-label="Settings for {{.Viewer.Name}}" title="{{.Viewer.Name}}"{{if eq .Active "settings"}} aria-current="page"{{end}}>{{.Viewer.Initials}}</a>{{else}}<a class="button" href="/auth/login">Sign in</a>{{end}}
+    </div>
+    {{end}}
+    <div class="loading-bar" id="loading-bar" aria-hidden="true"></div>
+  </header>
+  {{if .PreviewLabel}}<div class="demo-banner">{{.PreviewLabel}}</div>{{end}}
+  <div id="flash" class="flash" aria-live="assertive"></div>
+  <main id="content" tabindex="-1">{{template "content" .}}</main>
+  <noscript><div class="noscript">JavaScript is optional for browsing. Playback controls and instant navigation need it.</div></noscript>
+</body>
+</html>{{end}}

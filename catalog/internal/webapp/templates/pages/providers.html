@@ -1,0 +1,26 @@
+{{define "content"}}<div class="page narrow">
+  <header class="page-head"><h1>Providers</h1><p>The services your channels, films and series come from. Your passwords stay encrypted and are never shown again.</p></header>
+  {{if .Notice}}<div class="notice">{{.Notice}}</div>{{end}}{{if .Error}}<div class="notice error">{{.Error}}</div>{{end}}
+  <div class="provider-list">{{range .Providers}}<article>
+    <div><span>{{.KindLabel}}</span><h2>{{.DisplayName}}</h2><p>{{.Endpoint}} · updated {{.Updated}}</p></div>
+    {{if $.Viewer.CSRF}}{{if or (eq .Kind "xtream") (eq .Kind "catalog_server")}}<form method="post" action="/providers/{{.ID}}/select"><input type="hidden" name="csrf" value="{{$.Viewer.CSRF}}"><button type="submit" aria-label="Open catalog for {{.DisplayName}}">Open catalog</button></form>{{end}}<details class="provider-edit"><summary aria-label="Edit {{.DisplayName}}">Edit</summary><form method="post" action="/providers/{{.ID}}">
+      <input type="hidden" name="csrf" value="{{$.Viewer.CSRF}}">
+      <label><span>Name</span><input name="display_name" value="{{.DisplayName}}" maxlength="80"></label>
+      <label><span>Endpoint</span><input name="endpoint" type="url" placeholder="Keep current"></label>
+      <label><span>Username / user ID</span><input name="username" autocomplete="username" placeholder="Keep current"></label>
+      <label><span>Password / token / MAC</span><input name="password" type="password" autocomplete="new-password" placeholder="Keep current"></label>
+      <button type="submit">Save</button>
+    </form></details>
+    <form method="post" action="/providers/{{.ID}}/delete"><input type="hidden" name="csrf" value="{{$.Viewer.CSRF}}"><input type="hidden" name="revision" value="{{.Revision}}"><button class="danger" type="submit" aria-label="Remove {{.DisplayName}}">Remove</button></form>{{end}}
+  </article>{{else}}{{template "state" (stateView "live" "No providers yet" "Add your IPTV provider below to bring in your channels, films and series." "" "")}}{{end}}</div>
+  {{if .Viewer.CSRF}}<details class="provider-add"{{if not .Providers}} open{{end}}><summary>Add a provider</summary><form method="post" action="/providers">
+    <input type="hidden" name="csrf" value="{{.Viewer.CSRF}}"><input type="hidden" name="idempotency_key" value="{{.IdempotencyKey}}">
+    <label><span>Name</span><input name="display_name" required maxlength="80"></label>
+    <label><span>Type</span><select name="kind"><option value="xtream">Xtream</option><option value="m3u">M3U</option><option value="jellyfin">Jellyfin</option><option value="emby">Emby</option><option value="stalker">Stalker</option><option value="generic">Generic</option><option value="catalog_server">Catalog server</option></select></label>
+    <label><span>Endpoint</span><input name="endpoint" type="url" required></label>
+    <label><span>Username / user ID</span><input name="username" autocomplete="username"></label>
+    <label><span>Password / token / MAC</span><input name="password" type="password" autocomplete="new-password"></label>
+    <button class="button primary" type="submit">Connect provider</button>
+  </form></details>{{end}}
+  <p><a class="text-link" href="/settings">Back to settings</a></p>
+</div>{{end}}

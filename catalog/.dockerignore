@@ -1,0 +1,11 @@
+# Both worker images only need these Go packages.
+**
+!go.mod
+!go.sum
+!cmd/iptv-stream-probe-worker/*.go
+!cmd/iptv-temporal-worker/*.go
+!internal/probecontract/*.go
+!internal/streamprobeworker/*.go
+!internal/myanimelist/*.go
+!internal/temporalworker/*.go
+**/*_test.go

@@ -1,0 +1,55 @@
+{
+  "pagination": {
+    "has_next_page": false
+  },
+  "data": [
+    {
+      "mal_id": 63,
+      "aired": "2001-03-21T00:00:00Z",
+      "filler": false,
+      "recap": false
+    },
+    {
+      "mal_id": 64,
+      "aired": "2001-03-28T00:00:00Z",
+      "filler": false,
+      "recap": false
+    },
+    {
+      "mal_id": 65,
+      "aired": "2001-04-04T00:00:00Z",
+      "filler": false,
+      "recap": false
+    },
+    {
+      "mal_id": 66,
+      "aired": "2001-04-11T00:00:00Z",
+      "filler": false,
+      "recap": false
+    },
+    {
+      "mal_id": 67,
+      "aired": "2001-04-18T00:00:00Z",
+      "filler": false,
+      "recap": false
+    },
+    {
+      "mal_id": 68,
+      "aired": "2001-04-25T00:00:00Z",
+      "filler": false,
+      "recap": false
+    },
+    {
+      "mal_id": 69,
+      "aired": "2001-05-02T00:00:00Z",
+      "filler": false,
+      "recap": false
+    },
+    {
+      "mal_id": 70,
+      "aired": "2001-05-09T00:00:00Z",
+      "filler": false,
+      "recap": false
+    }
+  ]
+}

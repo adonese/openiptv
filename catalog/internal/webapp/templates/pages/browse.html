@@ -1,0 +1,21 @@
+{{define "content"}}<div class="page browse-page" id="browse-shell">
+  <header class="browse-heading"><h1>{{.Title}}</h1><p>{{.Description}}</p></header>
+  {{template "filters" .}}
+  {{template "tv-control" .}}
+  {{template "browse-results" .}}
+</div>{{end}}
+
+{{define "browse-results"}}
+  <div id="browse-results-shell" data-find-hint="{{.FindHint}}" data-type="{{.Type}}">
+    <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">{{if .Cards}}Showing {{len .Cards}} {{if eq (len .Cards) 1}}title{{else}}titles{{end}}.{{else if not .Error}}No titles shown.{{end}}</p>
+    {{if .Notice}}<div class="notice">{{.Notice}}</div>{{end}}{{if .Error}}<div class="notice error" role="alert">{{.Error}}</div>{{end}}
+    {{if .Suggestions}}<nav class="browse-suggestions" aria-label="Search suggestions" hx-boost="false">
+      <span aria-hidden="true">Try</span>
+      {{range .Suggestions}}<a href="{{.Href}}" data-suggestion="{{.Label}}"><bdi>{{.Label}}</bdi></a>{{end}}
+    </nav>{{end}}
+    <div class="browse-layout" data-browse-key="{{.Active}}">
+      {{if .Cards}}{{template "preview" (index .Cards 0)}}{{end}}
+      <div class="browse-items">{{template "grid" .}}{{if or .BrowseFirstURL .BrowseNextURL}}<nav class="browse-pagination" aria-label="Results pages">{{if .BrowseFirstURL}}<a class="button" href="{{.BrowseFirstURL}}">First page</a>{{end}}{{if .BrowseNextURL}}<a class="button" href="{{.BrowseNextURL}}">Next page</a>{{end}}</nav>{{end}}</div>
+    </div>
+  </div>
+{{end}}

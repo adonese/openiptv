@@ -1,0 +1,13 @@
+{{define "content"}}<div class="page home-page{{if .Viewer.Name}} browse-page{{end}}">
+{{if .Viewer.Name}}
+  <header class="browse-heading"><h1>Watch</h1><p>Pick up where you left off, or find something new.</p>{{if and .Viewer.CSRF (not .Demo)}}<a class="text-link" href="/settings#profiles-title">Switch profile</a>{{end}}</header>
+  {{if .Error}}<div class="notice error">{{.Error}}</div>{{end}}
+  {{if .Notice}}<div class="notice" role="status">{{.Notice}}</div>{{end}}
+  {{if .Rails}}<div class="browse-layout" data-browse-key="home">
+    {{with index .Rails 0}}{{if .Cards}}{{template "preview" (index .Cards 0)}}{{end}}{{end}}
+    <div class="browse-items">{{range .Rails}}{{template "rail" .}}{{end}}</div>
+  </div>{{else if not (or .Error .Notice)}}{{template "state" (stateView "home" "Your home is ready" "Connect a provider and your channels, films and series will appear here." "/providers" "Add a provider")}}{{end}}
+{{else}}
+  <section class="hero"><div><p class="eyebrow">One library. Every screen.</p><h1>Everything you watch.<br><em>Nothing in the way.</em></h1><p>Live channels, films, series and sport, together in one place.</p><div class="hero-actions"><a class="button primary" href="/auth/login">Sign in</a><a class="button" href="/auth/device" hx-boost="false">Sign in with your phone</a></div></div><div class="signal" aria-hidden="true"><i></i><i></i><i></i><span>LIVE</span></div></section>
+  {{if .Error}}<div class="notice error">{{.Error}}</div>{{end}}
+{{end}}</div>{{end}}

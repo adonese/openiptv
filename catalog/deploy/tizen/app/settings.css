@@ -1,0 +1,139 @@
+/* Settings, account and first run (settings.js, account-screen.js).
+   Loads after launch.css and library.css, so where the older Settings block in launch.css
+   overlaps, these rules win. Shared tokens only (launch.css :root); flat fills and borders,
+   no blur or shadows, nothing animated but the shared button transition.
+   Focus = white fill. Selected or On = mint. One-way actions = --set-danger. */
+:root { --set-danger: var(--danger, #ff9b94); --set-danger-focus: var(--danger-ink, #a3141f); }
+:root.tv-high-contrast { --set-danger: #ff7b7b; --set-danger-focus: #8a0000; }
+
+/* ── Rows: label and hint on the left; value, and a chevron when OK opens more, on the right. */
+#settings .set-row { min-height: 3.6rem; padding: .78rem 1.2rem; }
+.set-text { flex: 1 1 auto; display: flex; flex-direction: column; gap: .18rem; min-width: 0; }
+.set-label { font-size: 1.04rem; }
+.set-hint { color: var(--muted); font-size: var(--fs-meta); font-weight: var(--fw-meta); line-height: 1.35; }
+#settings .set-value {
+  flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--muted); font-weight: var(--fw-meta);
+}
+#settings .set-row[aria-pressed="true"] .set-value { color: var(--signal); }
+#settings .set-row[data-opens]::after {
+  content: ""; flex: none; width: .5rem; height: .5rem; margin: 0 .2rem 0 -.5rem;
+  border-top: .15rem solid var(--muted); border-right: .15rem solid var(--muted); transform: rotate(45deg);
+}
+#settings .set-row:focus .set-hint,
+#settings .set-row:focus .set-value { color: var(--ink-4); }
+#settings .set-row:focus::after { border-color: var(--ink-4); }
+#settings .set-row.set-danger .set-label { color: var(--set-danger); }
+#settings .set-row.set-danger:focus .set-label { color: var(--set-danger-focus); }
+#settings .set-row.is-info[data-tone="ok"] .set-value { color: var(--signal); }
+#settings .set-row.is-info[data-tone="warn"] .set-value { color: var(--set-danger); }
+#settings .set-row.is-info:focus .set-hint { color: var(--muted); }
+/* ── Provider cards (V85): no mint outline at rest (it read as a text field). The one in use
+   says so beside a status dot: mint connected, warm not answering, muted while checking. */
+#settings .set-source[aria-pressed="true"] .set-value { display: flex; align-items: center; gap: .55rem; color: var(--text-2); }
+#settings .set-source[aria-pressed="true"]:focus .set-value { color: var(--ink-4); }
+#settings .set-source[aria-pressed="true"] .set-value::before {
+  content: ""; flex: none; width: .62rem; height: .62rem; border-radius: 50%; background: var(--muted);
+}
+#settings .set-source[data-tone="ok"] .set-value::before { background: var(--signal); }
+#settings .set-source[data-tone="warn"] .set-value::before { background: var(--set-danger); }
+#settings .set-source[data-tone="warn"]:focus .set-value::before { background: var(--set-danger-focus); }
+
+/* ── Sections: a one-line description above the rows. */
+#settings .set-section > .set-intro { margin: 0 0 .6rem; max-width: 42rem; font-size: 1rem; line-height: 1.45; }
+#settings .set-section > * + .set-note { margin-top: 1rem; }
+#settings #sources > * + * { margin-top: .6rem; }
+#settings #sources > .set-intro { margin: 0 0 1.2rem; max-width: 42rem; }
+#settings #source-list { display: grid; gap: .6rem; }
+#settings #source-list .set-row { margin: 0; }
+#settings #source-list:not(:empty) + .set-row { margin-top: 1.4rem; }
+#settings #hidden-channels .set-note { margin: 0 .2rem 1rem; }
+
+/* ── First run: the two ways in, centred, one opaque panel each. */
+#settings.is-welcome .set-layout { display: none; }
+#settings.is-welcome .settings-content { align-items: center; justify-content: center; padding-bottom: 6vh; text-align: center; }
+#settings.is-welcome h1 { font-size: var(--fs-display, 3.4rem); margin-bottom: 1rem; }
+.set-welcome-lede { max-width: 44rem; margin: 0 auto 2.6rem; font-size: 1.15rem; }
+.provider-only .set-paths { grid-template-columns: 28rem; }
+.set-paths { display: grid; grid-template-columns: repeat(2, 28rem); gap: 1.8rem; justify-content: center; }
+#settings .set-path {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .7rem; min-height: 18rem; margin: 0;
+  padding: 2rem 2rem 1.7rem; border-radius: var(--r-panel); background: var(--ink-2); text-align: left;
+}
+.set-path-icon {
+  width: 2.8rem; height: 2.8rem; margin-bottom: .5rem; fill: none; stroke: var(--signal); stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.set-path-title { font-size: var(--fs-h2, 1.33rem); font-weight: var(--fw-h2); line-height: 1.2; }
+.set-path-text { color: var(--muted); font-weight: var(--fw-body); line-height: 1.45; }
+.set-path-tag {
+  margin-top: auto; padding: .22rem .75rem; border: 1px solid var(--line); border-radius: var(--r-pill);
+  color: var(--steel); font-size: var(--fs-badge, .83rem); font-weight: var(--fw-badge);
+}
+#settings .set-path:focus .set-path-text { color: var(--ink-4); }
+#settings .set-path:focus .set-path-icon { stroke: var(--ink); }
+#settings .set-path:focus .set-path-tag { color: var(--ink); border-color: var(--ink-4); }
+
+/* ── Provider form: labelled fields with help under them, errors in words, a testing state. */
+#connection { max-width: 44rem; }
+#connection > .set-intro { margin: 0 0 1rem; }
+#connection .source-types { margin: 0 0 .4rem; }
+.set-field { margin-top: 1.05rem; }
+#settings #connection label { margin: 0 0 .4rem; font-weight: var(--fw-title); }
+#connection input { min-height: 3.2rem; font-size: 1.04rem; }
+#connection input::placeholder { color: #5f7286; }
+#connection input[aria-invalid="true"] { border-color: var(--set-danger); }
+.set-help { margin: .45rem .1rem 0; font-size: 1rem; line-height: 1.4; }
+.settings-content .set-help { color: var(--muted); }
+.set-input-row { display: flex; gap: .6rem; }
+#connection .set-input-row input { flex: 1; min-width: 0; }
+#settings #reveal-password { flex: none; min-width: 6.4rem; }
+#settings #reveal-password[aria-pressed="true"] { color: var(--signal); border-color: var(--signal); }
+#settings #reveal-password[aria-pressed="true"]:focus { color: var(--ink); border-color: var(--text); }
+.settings-content .set-error {
+  margin: .5rem 0 0; padding: .55rem .9rem; border-left: .22rem solid var(--set-danger); border-radius: var(--r-badge);
+  background: rgba(217, 58, 58, .12); color: var(--text); line-height: 1.4;
+}
+#connection .actions { margin: 1.6rem 0 0; }
+#settings #connect { min-width: 10rem; }
+/* Testing: Connect becomes a plain "Cancel" (focus stays on it); the line below breathes. */
+#settings #connection.is-testing #connect:not(:focus) { background: var(--ink-3); border-color: var(--line); color: var(--text); }
+#connection .source-types + .set-help { margin: .2rem .1rem 0; }
+#connection-status { min-height: 1.5em; margin: .9rem 0 0; }
+#connection-status.bl-wait { color: var(--text); }
+
+/* ── Confirmation sheet (any page): the safe answer first and focused; the one-way answer in red. */
+.set-confirm h2 { margin-bottom: .8rem; }
+.set-confirm-body { margin: 0 0 1.6rem; color: var(--muted); font-size: 1rem; line-height: 1.5; }
+.lib-sheet .lib-sheet-row.set-danger { color: var(--set-danger); }
+.lib-sheet .lib-sheet-row.set-danger:focus { color: var(--set-danger-focus); }
+
+/* ── Account: phone sign-in, who's watching, add profile. */
+.account-lede { flex-basis: 100%; max-width: 40rem; margin: -1.6rem auto 2.4rem; font-size: 1.05rem; }
+#account-screen > .account-has-qr { grid-template-rows: none; grid-auto-rows: auto; row-gap: .3rem; }
+#account-screen > .account-has-qr > :not(.account-qr) { grid-column: 2; }
+#account-screen > .account-has-qr > .account-qr { grid-row: 1 / span 6; }
+#account-screen .account-steps { max-width: 40rem; margin: .2rem 0 0; padding: 0; list-style: none; color: var(--text); font-size: 1.08rem; line-height: 1.5; }
+#account-screen .account-steps li + li { margin-top: .8rem; }
+/* The address wraps after a slash but is never cut short (V86): every character gets typed. */
+#account-screen .account-address { display: block; margin: .15rem 0; color: var(--steel); font-weight: var(--fw-title); overflow-wrap: anywhere; }
+/* With a QR there are two ways in, numbered; the code belongs to the second. */
+#account-screen .account-has-qr .account-steps { counter-reset: step; }
+#account-screen .account-has-qr .account-steps li { position: relative; padding-left: 2.6rem; counter-increment: step; }
+#account-screen .account-has-qr .account-steps li::before {
+  content: counter(step); position: absolute; left: 0; top: .05rem; display: grid; place-items: center;
+  width: 1.7rem; height: 1.7rem; border: 1px solid var(--line); border-radius: 50%; background: var(--ink-3);
+  color: var(--text-2); font-size: var(--fs-badge); font-weight: var(--fw-badge); line-height: 1;
+}
+#account-screen > .account-has-qr > .account-code { margin-left: 2.6rem; }
+.account-wait { display: flex; align-items: center; gap: .8rem; margin: .2rem 0 0; }
+#account-screen .account-note { margin: 0 0 1rem; font-size: 1rem; }
+#account-screen > .account-has-qr > button { margin-top: .4rem; }
+#account-screen input#profile-name { width: 28rem; max-width: 100%; font-size: 1.04rem; }
+#account-screen .account-toggle[aria-pressed="true"] { color: var(--signal); border-color: var(--signal); }
+#account-screen .account-toggle[aria-pressed="true"]:focus { color: var(--ink); border-color: var(--text); }
+#account-screen .account-form-actions { display: flex; gap: .6rem; margin-top: 1rem; }
+/* Who's watching (V87): adding a profile is the last avatar in the row, not a small button. */
+.account-avatar.is-add { border: 1px solid var(--line); background: var(--ink-3); color: var(--text-2); font-weight: var(--fw-body); }
+#account-screen .set-danger { color: var(--set-danger); }
+#account-screen .set-danger:focus { color: var(--set-danger-focus); }

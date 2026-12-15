@@ -1,0 +1,18 @@
+# Replace the reserved hostnames with the HTTPS origins you control.
+listen_address: "127.0.0.1:8090"
+public_base_url: https://catalog.example.invalid/account
+oidc:
+  issuer: https://identity.example.invalid/realms/openiptv
+  jwks_url: https://identity.example.invalid/realms/openiptv/protocol/openid-connect/certs
+  api_audience: openiptv-account-api
+  allowed_azp: [openiptv-tv, openiptv-mobile, openiptv-account-web, openiptv-web]
+  authorization_url: https://identity.example.invalid/realms/openiptv/protocol/openid-connect/auth
+  token_url: https://identity.example.invalid/realms/openiptv/protocol/openid-connect/token
+portal:
+  client_id: openiptv-account-web
+  redirect_url: https://catalog.example.invalid/account/portal/callback
+  cookie_secure: true
+  session_hours: 8
+allowed_origins:
+  - https://watch.example.invalid
+max_providers_per_account: 20

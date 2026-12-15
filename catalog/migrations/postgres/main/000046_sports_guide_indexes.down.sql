@@ -1,0 +1,2 @@
+DROP INDEX media_visible_live_guide_key;
+DROP INDEX epg_guide_live_broadcasts;
